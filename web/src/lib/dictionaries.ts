@@ -35,7 +35,7 @@ const en: Dict = {
   },
   screenshot: {
     alt: "Generated list screen for an items resource: search box, sortable columns, edit and delete actions",
-    caption: "Real screenshot of the generated UI for a small demo FastAPI app (9 items). Nothing was written by hand for this screen.",
+    caption: "Real screenshot of the generated UI for a small demo FastAPI app (9 items). Nothing was written by hand for this screen. The product UI is bilingual (English and Brazilian Portuguese).",
   },
   how: {
     title: "How it works",
@@ -79,7 +79,7 @@ const en: Dict = {
     items: [
       { q: "Is it available today?", a: "Not yet. Veneer works end to end in our tests, but it is not published and there is no installer for the public. The waitlist decides who gets early access and what we polish first." },
       { q: "Which stacks work?", a: "Python with FastAPI is the most tested path. A Node adapter (Express-style middleware) exists and passes its tests, with less real-world mileage. Fastify, Koa and others are not verified." },
-      { q: "What does the UI cover?", a: "Login with a bearer token, list (search, sort, pages), create, edit and delete, built from your OpenAPI schemas. Endpoints it cannot map to a screen are listed, never hidden." },
+      { q: "What does the UI cover?", a: "Login with a bearer token, list (search, sort, pages), create, edit and delete, built from your OpenAPI schemas, in English or Brazilian Portuguese. Endpoints it cannot map to a screen are listed, never hidden." },
       { q: "Is it open source?", a: "No, Veneer will be a closed-source, paid product. Pricing is not defined yet." },
       { q: "What do you do with my email?", a: "It is used only to write to you about Veneer. Nothing else." },
     ],
@@ -110,7 +110,7 @@ const pt: Dict = {
   },
   screenshot: {
     alt: "Tela de listagem gerada para o recurso items: caixa de busca, colunas ordenáveis e ações de editar e excluir",
-    caption: "Captura de tela real da interface gerada para uma pequena API de demonstração em FastAPI (9 itens). Nada foi escrito à mão para esta tela. A interface do produto ainda está em inglês.",
+    caption: "Captura de tela real da interface gerada para uma pequena API de demonstração em FastAPI (9 itens). Nada foi escrito à mão para esta tela. A interface do produto é bilíngue (inglês e português do Brasil).",
   },
   how: {
     title: "Como funciona",
@@ -154,7 +154,7 @@ const pt: Dict = {
     items: [
       { q: "Já está disponível?", a: "Ainda não. O Veneer funciona de ponta a ponta nos nossos testes, mas não está publicado e não há instalador para o público. A lista de espera define quem recebe acesso antecipado e o que vamos refinar primeiro." },
       { q: "Quais stacks funcionam?", a: "Python com FastAPI é o caminho mais testado. Existe um adaptador Node (middleware no estilo Express) que passa nos testes, com menos uso no mundo real. Fastify, Koa e outros não foram verificados." },
-      { q: "O que a interface cobre?", a: "Login com bearer token, listagem (busca, ordenação, páginas), criação, edição e exclusão, geradas a partir dos seus schemas OpenAPI. Endpoints que ela não consegue mapear para uma tela são listados, nunca escondidos." },
+      { q: "O que a interface cobre?", a: "Login com bearer token, listagem (busca, ordenação, páginas), criação, edição e exclusão, geradas a partir dos seus schemas OpenAPI, em inglês ou português do Brasil. Endpoints que ela não consegue mapear para uma tela são listados, nunca escondidos." },
       { q: "É open source?", a: "Não, o Veneer será um produto pago e de código fechado. O preço ainda não está definido." },
       { q: "O que vocês fazem com o meu email?", a: "Ele é usado só para escrever a você sobre o Veneer. Nada além disso." },
     ],

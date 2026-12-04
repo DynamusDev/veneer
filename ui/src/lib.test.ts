@@ -30,7 +30,7 @@ describe("buildBody", () => {
   })
   it("reports required and invalid numbers", () => {
     const { errors } = buildBody(fields, { name: "", note: "", price: "x", count: "1.5", live: false })
-    expect(errors).toEqual({ name: "Required", price: "Number", count: "Whole number" })
+    expect(errors).toEqual({ name: "required", price: "number", count: "integer" })
   })
   it("omits empty optional non-nullable fields", () => {
     const { body } = buildBody([f({ name: "tag" })], { tag: "" })

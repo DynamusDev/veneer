@@ -1,5 +1,5 @@
 // App-shell cache only. API calls and the resource model always go to the network.
-const CACHE = "veneer-shell-v2"
+const CACHE = "veneer-shell-v3"
 const scope = self.registration.scope
 
 self.addEventListener("install", (e) => {

@@ -63,13 +63,16 @@ export function parseRoute(hash: string, resources: ResourceModel[]): Route {
   return { res, parentId: null, sub: res && b ? decodeURIComponent(b) : null }
 }
 
+/** Validation error codes; the UI translates them. */
+export type FieldError = "required" | "number" | "integer" | "invalid_json"
+
 /** Turn raw form values (strings / booleans) into a typed JSON body. Returns errors per field. */
 export function buildBody(
   fields: FieldModel[],
   raw: Record<string, string | boolean>,
-): { body: Record<string, unknown>; errors: Record<string, string> } {
+): { body: Record<string, unknown>; errors: Record<string, FieldError> } {
   const body: Record<string, unknown> = {}
-  const errors: Record<string, string> = {}
+  const errors: Record<string, FieldError> = {}
   for (const f of fields) {
     const v = raw[f.name]
     if (f.type === "boolean") {
@@ -78,16 +81,16 @@ export function buildBody(
     }
     const text = typeof v === "string" ? v.trim() : ""
     if (text === "") {
-      if (f.required && !f.nullable) errors[f.name] = "Required"
+      if (f.required && !f.nullable) errors[f.name] = "required"
       else if (f.nullable) body[f.name] = null
       continue
     }
     if (f.type === "integer" || f.type === "number") {
       const n = Number(text)
-      if (!Number.isFinite(n) || (f.type === "integer" && !Number.isInteger(n))) errors[f.name] = f.type === "integer" ? "Whole number" : "Number"
+      if (!Number.isFinite(n) || (f.type === "integer" && !Number.isInteger(n))) errors[f.name] = f.type === "integer" ? "integer" : "number"
       else body[f.name] = n
     } else if (f.type === "object" || f.type === "array" || f.type === "unknown") {
-      try { body[f.name] = JSON.parse(text) } catch { errors[f.name] = "Invalid JSON" }
+      try { body[f.name] = JSON.parse(text) } catch { errors[f.name] = "invalid_json" }
     } else {
       body[f.name] = text
     }

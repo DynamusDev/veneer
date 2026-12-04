@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import { ApiError, api, token } from "./api"
-import { buildBody, collectionUrl, extractRows, extractTotal, listUrl, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
+import { type FieldError, buildBody, collectionUrl, extractRows, extractTotal, listUrl, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
+import { LANGS, LangContext, dictionaries, loadLang, saveLang, useT, type Lang } from "./i18n"
 import type { AppModel, ResourceModel } from "./types"
 
 function useHash() {
@@ -14,6 +15,19 @@ function useHash() {
 }
 
 export function App() {
+  const [lang, setLangState] = useState<Lang>(loadLang)
+  const t = dictionaries[lang]
+  useEffect(() => { document.documentElement.lang = t.htmlLang }, [lang])
+  const setLang = (l: Lang) => { saveLang(l); setLangState(l) }
+  return (
+    <LangContext.Provider value={t}>
+      <Main other={LANGS.find((l) => l !== lang)!} setLang={setLang} />
+    </LangContext.Provider>
+  )
+}
+
+function Main({ other, setLang }: { other: Lang; setLang: (l: Lang) => void }) {
+  const t = useT()
   const [model, setModel] = useState<AppModel | null>(null)
   const [error, setError] = useState("")
   const [authed, setAuthed] = useState(!!token.get())
@@ -21,14 +35,15 @@ export function App() {
 
   useEffect(() => {
     fetch("./_veneer.json")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Could not load the app model (${r.status}).`))))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(t.loadError(r.status)))))
       .then(setModel)
       .catch((e) => setError(String(e.message ?? e)))
   }, [])
 
-  if (error) return <Shell><p class="err" role="alert">{error}</p></Shell>
-  if (!model) return <Shell><p class="muted">Loading…</p></Shell>
-  if (!authed) return <Shell title={model.title}><Login onDone={() => setAuthed(true)} /></Shell>
+  const sw = { other, setLang }
+  if (error) return <Shell {...sw}><p class="err" role="alert">{error}</p></Shell>
+  if (!model) return <Shell {...sw}><p class="muted">{t.loading}</p></Shell>
+  if (!authed) return <Shell {...sw} title={model.title}><Login onDone={() => setAuthed(true)} /></Shell>
 
   const { res, parentId, sub } = parseRoute(hash, model.resources)
   const topLevel = model.resources.filter((r) => !r.parent)
@@ -36,19 +51,19 @@ export function App() {
   const logout = () => { token.clear(); setAuthed(false) }
 
   return (
-    <Shell title={model.title} onLogout={logout}>
+    <Shell {...sw} title={model.title} onLogout={logout}>
       <div class="layout">
-        <nav aria-label="Resources">
+        <nav aria-label={t.resourcesAria}>
           {topLevel.map((r) => (
             <a key={r.name} href={`#/${r.name}`} aria-current={r.name === activeTop ? "page" : undefined}>{r.name}</a>
           ))}
         </nav>
         <section>
-          {!res && <p class="muted">Pick a resource.</p>}
+          {!res && <p class="muted">{t.pickResource}</p>}
           {res && !sub && <List key={res.name + (parentId ?? "")} res={res} parentId={parentId} nested={model.resources.filter((r) => r.parent?.name === res.name)} onAuth={logout} />}
           {res && sub && <Form key={res.name + (parentId ?? "") + sub} res={res} parentId={parentId} id={sub === "new" ? null : sub} onAuth={logout} />}
           {model.unsupported.length > 0 && (
-            <details class="muted"><summary>{model.unsupported.length} endpoint(s) not shown</summary>
+            <details class="muted"><summary>{t.hiddenEndpoints(model.unsupported.length)}</summary>
               <ul>{model.unsupported.map((u) => <li key={u}><code>{u}</code></li>)}</ul>
             </details>
           )}
@@ -58,12 +73,16 @@ export function App() {
   )
 }
 
-function Shell(p: { title?: string; onLogout?: () => void; children: preact.ComponentChildren }) {
+function Shell(p: { title?: string; onLogout?: () => void; other: Lang; setLang: (l: Lang) => void; children: preact.ComponentChildren }) {
+  const t = useT()
   return (
     <>
       <header>
         <strong>{p.title || "Veneer"}</strong>
-        {p.onLogout && <button class="ghost" onClick={p.onLogout}>Log out</button>}
+        <span class="bar">
+          <button class="ghost" lang={dictionaries[p.other].htmlLang} aria-label={t.switchAria} onClick={() => p.setLang(p.other)}>{t.switchTo}</button>
+          {p.onLogout && <button class="ghost" onClick={p.onLogout}>{t.logout}</button>}
+        </span>
       </header>
       <main>{p.children}</main>
     </>
@@ -71,13 +90,14 @@ function Shell(p: { title?: string; onLogout?: () => void; children: preact.Comp
 }
 
 function Login({ onDone }: { onDone: () => void }) {
+  const t = useT()
   const [v, setV] = useState("")
   return (
     <form class="card narrow" onSubmit={(e) => { e.preventDefault(); if (v.trim()) { token.set(v.trim()); onDone() } }}>
-      <h1>Sign in</h1>
-      <label>API token<input type="password" value={v} onInput={(e) => setV(e.currentTarget.value)} autocomplete="off" required /></label>
-      <button type="submit">Continue</button>
-      <p class="muted">The token is sent as a Bearer header and kept only for this browser session.</p>
+      <h1>{t.signIn}</h1>
+      <label>{t.apiToken}<input type="password" value={v} onInput={(e) => setV(e.currentTarget.value)} autocomplete="off" required /></label>
+      <button type="submit">{t.continue}</button>
+      <p class="muted">{t.tokenNote}</p>
     </form>
   )
 }
@@ -90,6 +110,7 @@ function useRequest(onAuth: () => void) {
 }
 
 function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId: string | null; nested: ResourceModel[]; onAuth: () => void }) {
+  const t = useT()
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null)
   const [err, setErr] = useState("")
   const fail = useRequest(onAuth)
@@ -140,7 +161,7 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
   }
 
   async function remove(id: string) {
-    if (!res.operations.delete || !confirm(`Delete ${res.name} ${id}?`)) return
+    if (!res.operations.delete || !confirm(t.confirmDelete(res.name, id))) return
     try { await api("DELETE", itemUrl(res, id, parentId)); load() } catch (e) { setErr(fail(e)) }
   }
 
@@ -149,16 +170,16 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
       {res.parent && <p><a href={`#/${res.parent.name}`}>← {res.parent.name}</a></p>}
       <div class="bar">
         <h1>{res.parent ? `${res.name} · ${res.parent.name} #${parentId}` : res.name}</h1>
-        {res.operations.create && <a class="btn" href={`${resourceHref(res, parentId)}/new`}>New</a>}
+        {res.operations.create && <a class="btn" href={`${resourceHref(res, parentId)}/new`}>{t.create}</a>}
       </div>
       {err && <p class="err" role="alert">{err}</p>}
-      {!op && <p class="muted">This resource has no list endpoint.</p>}
-      {op && rows === null && !err && <p class="muted">Loading…</p>}
-      {rows && rows.length === 0 && <p class="muted">{q.trim() ? "No matches." : "Nothing here yet."}</p>}
+      {!op && <p class="muted">{t.noListEndpoint}</p>}
+      {op && rows === null && !err && <p class="muted">{t.loading}</p>}
+      {rows && rows.length === 0 && <p class="muted">{q.trim() ? t.noMatches : t.nothingYet}</p>}
       {rows && (rows.length > 0 || q !== "" || applied !== "") && (
-        <input type="search" class="search" placeholder={serverSearch || !pagination ? "Search…" : "Search this page…"} aria-label="Search" value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
+        <input type="search" class="search" placeholder={serverSearch || !pagination ? t.search : t.searchPage} aria-label={t.search.replace("…", "")} value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
       )}
-      {rows && rows.length > 0 && view.length === 0 && <p class="muted">No matches.</p>}
+      {rows && rows.length > 0 && view.length === 0 && <p class="muted">{t.noMatches}</p>}
       {rows && view.length > 0 && (
         <div class="scroll">
           <table>
@@ -180,8 +201,8 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
                     {cols.map((c) => <td key={c.name}>{String(row[c.name] ?? "")}</td>)}
                     <td class="actions">
                       {id && nested.map((n) => <a key={n.name} href={resourceHref(n, id)}>{n.name}</a>)}
-                      {id && res.operations.detail && <a href={`${resourceHref(res, parentId)}/${encodeURIComponent(id)}`}>Edit</a>}
-                      {id && res.operations.delete && <button class="ghost" onClick={() => remove(id)}>Delete</button>}
+                      {id && res.operations.detail && <a href={`${resourceHref(res, parentId)}/${encodeURIComponent(id)}`}>{t.edit}</a>}
+                      {id && res.operations.delete && <button class="ghost" onClick={() => remove(id)}>{t.delete}</button>}
                     </td>
                   </tr>
                 )
@@ -190,14 +211,14 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
           </table>
         </div>
       )}
-      {pagination && rows && rows.length > 0 && <p class="muted">{serverSearch ? "Search is done by the API; sorting applies to the loaded page only." : "Search and sorting apply to the loaded page only."}</p>}
+      {pagination && rows && rows.length > 0 && <p class="muted">{serverSearch ? t.noteServerSearch : t.noteLoadedPage}</p>}
       {(pg.pages > 1 || pg.page > 1) && (
         <div class="bar pager">
-          <button class="ghost" disabled={pg.page <= 1} onClick={() => goto(pg.page - 1)}>Previous</button>
+          <button class="ghost" disabled={pg.page <= 1} onClick={() => goto(pg.page - 1)}>{t.previous}</button>
           <span class="muted">
-            Page {pg.page}{total !== null || !pagination ? ` of ${pg.pages}` : ""} · {pagination ? (total !== null ? `${total} rows` : `${rows?.length ?? 0} rows on this page`) : `${view.length} rows`}
+            {t.pageOf(pg.page, total !== null || !pagination ? pg.pages : null)} · {pagination ? (total !== null ? t.rowsTotal(total) : t.rowsOnPage(rows?.length ?? 0)) : t.rowsTotal(view.length)}
           </span>
-          <button class="ghost" disabled={pg.page >= pg.pages} onClick={() => goto(pg.page + 1)}>Next</button>
+          <button class="ghost" disabled={pg.page >= pg.pages} onClick={() => goto(pg.page + 1)}>{t.next}</button>
         </div>
       )}
     </>
@@ -205,9 +226,10 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
 }
 
 function Form({ res, parentId, id, onAuth }: { res: ResourceModel; parentId: string | null; id: string | null; onAuth: () => void }) {
+  const t = useT()
   const fields = res.formFields
   const [raw, setRaw] = useState<Record<string, string | boolean>>(toRaw(fields, null))
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Record<string, FieldError>>({})
   const [err, setErr] = useState("")
   const [busy, setBusy] = useState(false)
   const fail = useRequest(onAuth)
@@ -233,8 +255,8 @@ function Form({ res, parentId, id, onAuth }: { res: ResourceModel; parentId: str
   const canSave = id === null ? !!res.operations.create : !!res.operations.update
   return (
     <form class="card" onSubmit={submit} noValidate>
-      <h1>{id === null ? `Create (${res.name})` : `Edit ${res.name} #${id}`}</h1>
-      {fields.length === 0 && <p class="muted">No editable fields were found in the API schema.</p>}
+      <h1>{id === null ? t.createTitle(res.name) : t.editTitle(res.name, id)}</h1>
+      {fields.length === 0 && <p class="muted">{t.noFields}</p>}
       {fields.map((f) => (
         <label key={f.name}>
           <span>{f.name}{f.required && !f.nullable ? " *" : ""}</span>
@@ -250,13 +272,13 @@ function Form({ res, parentId, id, onAuth }: { res: ResourceModel; parentId: str
           ) : (
             <input type="text" value={String(raw[f.name] ?? "")} onInput={(e) => setRaw({ ...raw, [f.name]: e.currentTarget.value })} />
           )}
-          {errors[f.name] && <em class="err">{errors[f.name]}</em>}
+          {errors[f.name] && <em class="err">{t.errors[errors[f.name]]}</em>}
         </label>
       ))}
       {err && <p class="err" role="alert">{err}</p>}
       <div class="bar">
-        <a href={resourceHref(res, parentId)}>Cancel</a>
-        {canSave && <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>}
+        <a href={resourceHref(res, parentId)}>{t.cancel}</a>
+        {canSave && <button type="submit" disabled={busy}>{busy ? t.saving : t.save}</button>}
       </div>
     </form>
   )

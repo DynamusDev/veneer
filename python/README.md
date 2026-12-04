@@ -24,6 +24,10 @@ pip install dist/veneer-0.0.1-py3-none-any.whl fastapi uvicorn
 - Wheel installed in a clean venv, demo FastAPI app (`examples/fastapi_demo`), real browser: login, list, create (with validation), edit, delete, 401 -> back to login, service worker registered and active at `/app/`, manifest served.
 - Bundle: ~8.7 KB gzip JS.
 
+## Product UI languages
+
+English and Brazilian Portuguese, chosen from the saved choice (localStorage), then the browser language, then English; a button in the header switches. Names that come from your API (resources, fields, error messages from the backend) are shown as they are. Verified in a browser: auto-detection from a pt-BR browser, switching on the form screen (validation errors are retranslated), and persistence after reload. Not verified: right-to-left or other languages.
+
 ## Known issues / not verified
 - **FastAPI 0.165.1 + opentelemetry-api 1.46.0 return 500 on every request** (`TypeError: get_logger() takes 1 positional argument but 3 positional arguments...` inside `fastapi/telemetry`). Not caused by Veneer; pinning `opentelemetry-api<1.46` fixed it in the test venv (1.45.3). Not reported upstream yet.
 - PWA install prompt not tested in a browser; PNG 192/512 icons added (rasterised from the SVG with macOS Quick Look).
