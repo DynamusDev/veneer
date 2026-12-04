@@ -112,6 +112,14 @@
      "path": "/items/{item_id}"
     }
    },
+   "pagination": {
+    "base": 0,
+    "cursorParam": "offset",
+    "defaultSize": 20,
+    "maxSize": 100,
+    "sizeParam": "limit",
+    "style": "offset"
+   },
    "parent": null
   },
   {
@@ -190,6 +198,7 @@
      "path": "/items/{item_id}/comments/{comment_id}"
     }
    },
+   "pagination": null,
    "parent": {
     "name": "items",
     "param": "item_id"

@@ -106,6 +106,7 @@
      "path": "/items/{item_id}"
     }
    },
+   "pagination": null,
    "parent": null
   },
   {
@@ -121,6 +122,7 @@
      "path": "/health"
     }
    },
+   "pagination": null,
    "parent": null
   },
   {
@@ -136,6 +138,7 @@
      "path": "/items/{item_id}/comments"
     }
    },
+   "pagination": null,
    "parent": {
     "name": "items",
     "param": "item_id"

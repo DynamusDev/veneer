@@ -7,10 +7,20 @@ export interface FieldModel {
   format: string | null
   enum: (string | number)[] | null
 }
+export interface Pagination {
+  style: "offset" | "page"
+  sizeParam: string
+  cursorParam: string
+  base: number
+  defaultSize: number | null
+  maxSize: number | null
+}
 export interface ResourceModel {
   name: string
   /** Set for a resource nested under another one: /parent/{param}/name */
   parent: { name: string; param: string } | null
+  /** Server-side pagination detected from the list operation (query parameters). */
+  pagination: Pagination | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null

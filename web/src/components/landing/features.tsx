@@ -5,7 +5,7 @@ const items = [
   { icon: LayoutList, title: "Screens from your schema", text: "List, detail and edit forms generated from your endpoints and models." },
   { icon: Smartphone, title: "Installable PWA", text: "Manifest, service worker and offline shell from day one." },
   { icon: Lock, title: "Login included", text: "Bearer-token auth wired to the API you already have." },
-  { icon: Search, title: "Search, sort, pages", text: "Client-side search, column sorting and pagination out of the box." },
+  { icon: Search, title: "Search, sort, pages", text: "Paginates with your API when it declares limit/offset or page/size. Search and sort work on the loaded page." },
   { icon: Layers, title: "Python and Node", text: "FastAPI and Express-style adapters share one UI bundle and one contract." },
   { icon: Terminal, title: "Or just a CLI", text: "veneer serve points the UI at any backend that publishes an OpenAPI file." },
 ]

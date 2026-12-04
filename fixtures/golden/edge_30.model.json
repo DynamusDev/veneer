@@ -41,6 +41,7 @@
      "path": "/tags/"
     }
    },
+   "pagination": null,
    "parent": null
   },
   {
@@ -171,6 +172,7 @@
      "path": "/users/{uid}"
     }
    },
+   "pagination": null,
    "parent": null
   },
   {
@@ -190,6 +192,7 @@
      "path": "/teams"
     }
    },
+   "pagination": null,
    "parent": null
   },
   {
@@ -205,6 +208,85 @@
      "path": "/loners"
     }
    },
+   "pagination": null,
+   "parent": null
+  },
+  {
+   "collectionPath": "/pages",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "pages",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/pages"
+    }
+   },
+   "pagination": {
+    "base": 0,
+    "cursorParam": "page",
+    "defaultSize": 25,
+    "maxSize": 100,
+    "sizeParam": "per_page",
+    "style": "page"
+   },
+   "parent": null
+  },
+  {
+   "collectionPath": "/offsets",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "offsets",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/offsets"
+    }
+   },
+   "pagination": {
+    "base": 0,
+    "cursorParam": "skip",
+    "defaultSize": 10,
+    "maxSize": 50,
+    "sizeParam": "limit",
+    "style": "offset"
+   },
+   "parent": null
+  },
+  {
+   "collectionPath": "/halfpaged",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "halfpaged",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/halfpaged"
+    }
+   },
+   "pagination": null,
+   "parent": null
+  },
+  {
+   "collectionPath": "/header-limit",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "header-limit",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/header-limit"
+    }
+   },
+   "pagination": null,
    "parent": null
   },
   {
@@ -339,6 +421,7 @@
      "path": "/teams/{team_id}/members"
     }
    },
+   "pagination": null,
    "parent": {
     "name": "teams",
     "param": "team_id"

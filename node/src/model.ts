@@ -19,12 +19,21 @@ export interface FieldModel {
 export interface ResourceModel {
   name: string
   parent: { name: string; param: string } | null
+  pagination: Pagination | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null
   operations: Record<string, { method: string; path: string }>
   fields: FieldModel[]
   formFields: FieldModel[]
+}
+export interface Pagination {
+  style: "offset" | "page"
+  sizeParam: string
+  cursorParam: string
+  base: number
+  defaultSize: number | null
+  maxSize: number | null
 }
 export interface AppModel {
   title: string
@@ -76,6 +85,7 @@ const METHODS = ["get", "post", "put", "patch", "delete", "head", "options", "tr
 interface Res {
   name: string
   parent: { name: string; param: string } | null
+  pagination: Pagination | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null
@@ -103,7 +113,7 @@ export function detectResources(spec: J, title = ""): AppModel {
     let res = byCol.get(path)
     if (!res) {
       const last = path.replace(/^\/+|\/+$/g, "").split("/").at(-1)
-      res = { name: last || "root", parent: null, collectionPath: path, itemPath: null, idParam: null, operations: {}, fields: [], formFields: [] }
+      res = { name: last || "root", parent: null, pagination: null, collectionPath: path, itemPath: null, idParam: null, operations: {}, fields: [], formFields: [] }
       byCol.set(path, res)
     }
     if ("get" in item) res.operations.list = { method: "get", path }
@@ -142,7 +152,7 @@ export function detectResources(spec: J, title = ""): AppModel {
       continue
     }
     const res: Res = {
-      name: m[3].replace(/^\/+|\/+$/g, ""), parent: { name: parent.name, param: m[2] }, collectionPath: path,
+      name: m[3].replace(/^\/+|\/+$/g, ""), parent: { name: parent.name, param: m[2] }, pagination: null, collectionPath: path,
       itemPath: null, idParam: null, operations: {}, fields: [], formFields: [],
     }
     if ("get" in item) res.operations.list = { method: "get", path }
@@ -174,6 +184,7 @@ export function detectResources(spec: J, title = ""): AppModel {
     if (Object.keys(res.operations).length === 0) continue
     res.fields = fieldsFor(res, paths)
     res.formFields = formFieldsFor(res, paths)
+    res.pagination = paginationFor(res, paths)
     resources.push(res)
   }
   return { title, resources, unsupported }
@@ -208,6 +219,37 @@ function fieldsFor(res: Res, paths: Record<string, J>): FieldModel[] {
   if ("create" in res.operations) candidates.push(jsonSchema(paths[res.collectionPath].post, "request"))
   for (const s of candidates) if (hasProps(s)) return schemaFields(s)
   return []
+}
+
+const PAGE_SIZE_NAMES = ["size", "page_size", "per_page", "limit", "pageSize", "perPage"]
+
+/** Port of _pagination_for in python/src/veneer/resources.py. */
+function paginationFor(res: Res, paths: Record<string, J>): Pagination | null {
+  if (!("list" in res.operations)) return null
+  const op: J = paths[res.collectionPath].get ?? {}
+  const params: Record<string, J> = {}
+  for (const p of op.parameters ?? []) if (isObj(p) && p.in === "query" && "name" in p) params[p.name] = p
+  const num = (param: J, key: string): number | null => {
+    const v = (param.schema ?? {})[key]
+    return Number.isInteger(v) ? v : null
+  }
+  let cursor: string | undefined = ["offset", "skip"].find((n) => n in params)
+  let size: string | undefined
+  let style: "offset" | "page"
+  let base: number
+  if ("limit" in params && cursor) {
+    size = "limit"
+    style = "offset"
+    base = 0
+  } else {
+    size = PAGE_SIZE_NAMES.find((n) => n in params)
+    if (!("page" in params) || size === undefined) return null
+    cursor = "page"
+    style = "page"
+    const min = num(params.page, "minimum")
+    base = min === 0 || min === 1 ? min : 1
+  }
+  return { style, sizeParam: size, cursorParam: cursor as string, base, defaultSize: num(params[size], "default"), maxSize: num(params[size], "maximum") }
 }
 
 function formFieldsFor(res: Res, paths: Record<string, J>): FieldModel[] {

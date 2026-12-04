@@ -1,7 +1,7 @@
 """Demo backend used to generate fixtures and test Veneer end to end."""
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
@@ -35,8 +35,9 @@ DB: dict[int, Item] = {1: Item(id=1, name="First item", price=9.5, live=True)}
 
 
 @app.get("/items", response_model=ItemPage, dependencies=[Depends(auth)])
-def list_items():
-    return ItemPage(total=len(DB), items=list(DB.values()))
+def list_items(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
+    items = list(DB.values())
+    return ItemPage(total=len(items), items=items[offset : offset + limit])
 
 
 @app.post("/items", response_model=Item, status_code=201, dependencies=[Depends(auth)])

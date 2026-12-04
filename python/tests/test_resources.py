@@ -124,4 +124,24 @@ def test_nested_without_usable_parent_or_deeper_levels_are_reported():
     assert "GET /loners/{lid}/things: nested path without a matching parent resource" in joined  # parent has no item route
     assert "GET /a/{x}/b/{y}: nested path without a matching parent resource" in joined
     assert "GET /teams/{tid}/members/{mid}/notes: nested or unrecognised path shape" in joined  # two levels
-    assert [x.name for x in _edge().resources if x.parent is None] == ["tags", "users", "teams", "loners"]
+    top = [x.name for x in _edge().resources if x.parent is None]
+    assert {"tags", "users", "teams", "loners"} <= set(top)
+    assert "members" not in top and "things" not in top  # nested / unusable ones are never top-level
+
+
+def test_pagination_detected_from_real_fastapi_output():
+    items = next(r for r in detect_resources(load_spec(FIX / "fastapi_real.json")).resources if r.name == "items")
+    assert items.pagination == {"style": "offset", "sizeParam": "limit", "cursorParam": "offset",
+                                "base": 0, "defaultSize": 20, "maxSize": 100}
+    comments = next(r for r in detect_resources(load_spec(FIX / "fastapi_real.json")).resources if r.name == "comments")
+    assert comments.pagination is None
+
+
+def test_pagination_styles_and_negatives():
+    by = {r.name: r for r in _edge().resources}
+    assert by["pages"].pagination == {"style": "page", "sizeParam": "per_page", "cursorParam": "page",
+                                      "base": 0, "defaultSize": 25, "maxSize": 100}  # page minimum 0 -> zero based
+    assert by["offsets"].pagination["cursorParam"] == "skip" and by["offsets"].pagination["maxSize"] == 50
+    assert by["halfpaged"].pagination is None       # page without a size parameter
+    assert by["header-limit"].pagination is None    # limit in a header is not a query parameter
+    assert by["tags"].pagination is None

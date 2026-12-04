@@ -39,6 +39,7 @@ class Resource:
     fields: list[Field] = field(default_factory=list)  # read model (list / detail)
     form_fields: list[Field] = field(default_factory=list)  # write model (create / update body)
     parent: dict | None = None  # {"name": parent resource, "param": path parameter holding the parent id}
+    pagination: dict | None = None  # see _pagination_for
 
 
 @dataclass
@@ -57,6 +58,7 @@ class Resources:
                     "itemPath": r.item_path,
                     "idParam": r.id_param,
                     "parent": r.parent,
+                    "pagination": r.pagination,
                     "operations": {k: {"method": o.method, "path": o.path} for k, o in r.operations.items()},
                     "fields": [_field_dict(f) for f in r.fields],
                     "formFields": [_field_dict(f) for f in r.form_fields],
@@ -146,6 +148,7 @@ def detect_resources(spec: dict) -> Resources:
             continue
         res.fields = _fields_for(res, paths)
         res.form_fields = _form_fields_for(res, paths)
+        res.pagination = _pagination_for(res, paths)
         out.resources.append(res)
     return out
 
@@ -196,6 +199,38 @@ def _fields_for(res: Resource, paths: dict) -> list[Field]:
         if schema and schema.get("properties"):
             return _schema_fields(schema)
     return []
+
+
+_PAGE_SIZE_NAMES = ("size", "page_size", "per_page", "limit", "pageSize", "perPage")
+
+
+def _pagination_for(res: Resource, paths: dict) -> dict | None:
+    """Detect server-side pagination from the list operation's query parameters.
+
+    Offset style: ``limit`` + (``offset`` | ``skip``).  Page style: ``page`` + a size parameter.
+    Returns {"style", "sizeParam", "cursorParam", "base", "defaultSize", "maxSize"} or None.
+    """
+    if "list" not in res.operations:
+        return None
+    op = paths[res.collection_path].get("get", {})
+    params = {p["name"]: p for p in op.get("parameters", []) if isinstance(p, dict) and p.get("in") == "query" and "name" in p}
+
+    def num(param: dict, key: str):
+        v = (param.get("schema") or {}).get(key)
+        return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+    cursor = next((n for n in ("offset", "skip") if n in params), None)
+    if "limit" in params and cursor:
+        size, style, base = "limit", "offset", 0
+    else:
+        size = next((n for n in _PAGE_SIZE_NAMES if n in params), None)
+        if "page" not in params or size is None:
+            return None
+        cursor, style = "page", "page"
+        base = num(params["page"], "minimum")
+        base = base if base in (0, 1) else 1
+    return {"style": style, "sizeParam": size, "cursorParam": cursor, "base": base,
+            "defaultSize": num(params[size], "default"), "maxSize": num(params[size], "maximum")}
 
 
 def _form_fields_for(res: Resource, paths: dict) -> list[Field]:

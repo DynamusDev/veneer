@@ -1,4 +1,4 @@
-import type { FieldModel, ResourceModel } from "./types"
+import type { FieldModel, Pagination, ResourceModel } from "./types"
 
 /** A list response is either a plain array or an object wrapping one array. */
 export function extractRows(data: unknown): Record<string, unknown>[] {
@@ -135,4 +135,26 @@ export function paginate<T>(rows: T[], page: number, size: number): { items: T[]
   const pages = Math.max(1, Math.ceil(rows.length / size))
   const p = Math.min(Math.max(1, page), pages)
   return { items: rows.slice((p - 1) * size, p * size), pages, page: p }
+}
+
+/** Rows per request: the API default, never above its declared maximum; 20 when it declares neither. */
+export function pageSize(p: Pagination): number {
+  const d = p.defaultSize ?? 20
+  return p.maxSize ? Math.min(d, p.maxSize) : d
+}
+
+/** Query string (without "?") that asks for the zero-based `pageIndex`-th page. */
+export function pageQuery(p: Pagination, pageIndex: number, size: number): string {
+  const cursor = p.style === "offset" ? pageIndex * size : p.base + pageIndex
+  return `${encodeURIComponent(p.sizeParam)}=${size}&${encodeURIComponent(p.cursorParam)}=${cursor}`
+}
+
+const TOTAL_KEYS = ["total", "count", "total_count", "totalCount", "total_items", "totalItems"]
+
+/** Total number of rows when a wrapper object reports one; null otherwise. */
+export function extractTotal(data: unknown): number | null {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null
+  const o = data as Record<string, unknown>
+  for (const k of TOTAL_KEYS) if (typeof o[k] === "number" && Number.isFinite(o[k])) return o[k] as number
+  return null
 }

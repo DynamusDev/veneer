@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildBody, collectionUrl, extractRows, fillPath, filterRows, itemUrl, paginate, parseRoute, resourceHref, sortRows, toRaw } from "./lib"
+import { buildBody, collectionUrl, extractTotal, pageQuery, pageSize, extractRows, fillPath, filterRows, itemUrl, paginate, parseRoute, resourceHref, sortRows, toRaw } from "./lib"
 import type { FieldModel, ResourceModel } from "./types"
 
 const f = (o: Partial<FieldModel> & { name: string }): FieldModel => ({
@@ -73,7 +73,7 @@ describe("list helpers", () => {
 })
 
 describe("nested routes", () => {
-  const base = { fields: [], formFields: [], operations: {} }
+  const base = { fields: [], formFields: [], operations: {}, pagination: null }
   const items = { ...base, name: "items", parent: null, collectionPath: "/items", itemPath: "/items/{item_id}", idParam: "item_id" } as ResourceModel
   const comments = { ...base, name: "comments", parent: { name: "items", param: "item_id" }, collectionPath: "/items/{item_id}/comments", itemPath: "/items/{item_id}/comments/{comment_id}", idParam: "comment_id" } as ResourceModel
   const topComments = { ...base, name: "comments", parent: null, collectionPath: "/comments", itemPath: "/comments/{id}", idParam: "id" } as ResourceModel
@@ -98,5 +98,32 @@ describe("nested routes", () => {
     expect(parseRoute("/comments", all)).toMatchObject({ res: topComments, parentId: null })
     expect(parseRoute("/items/7/nope", all)).toMatchObject({ res: items, sub: "7" })
     expect(parseRoute("/", all).res).toBeNull()
+  })
+})
+
+describe("server-side pagination helpers", () => {
+  const offset = { style: "offset", sizeParam: "limit", cursorParam: "offset", base: 0, defaultSize: 20, maxSize: 100 } as const
+  const page1 = { style: "page", sizeParam: "per_page", cursorParam: "page", base: 1, defaultSize: null, maxSize: null } as const
+  const page0 = { ...page1, base: 0 } as const
+
+  it("asks for the right window", () => {
+    expect(pageQuery(offset, 0, 20)).toBe("limit=20&offset=0")
+    expect(pageQuery(offset, 2, 20)).toBe("limit=20&offset=40")
+    expect(pageQuery(page1, 0, 20)).toBe("per_page=20&page=1")
+    expect(pageQuery(page1, 2, 20)).toBe("per_page=20&page=3")
+    expect(pageQuery(page0, 2, 20)).toBe("per_page=20&page=2")
+  })
+  it("picks a page size within the declared limits", () => {
+    expect(pageSize(offset)).toBe(20)
+    expect(pageSize({ ...offset, defaultSize: 500 })).toBe(100)
+    expect(pageSize(page1)).toBe(20)
+    expect(pageSize({ ...offset, defaultSize: null, maxSize: 10 })).toBe(10)
+  })
+  it("reads a total from wrapper objects only", () => {
+    expect(extractTotal({ total: 45, items: [] })).toBe(45)
+    expect(extractTotal({ totalCount: 7 })).toBe(7)
+    expect(extractTotal({ total: "45" })).toBeNull()
+    expect(extractTotal([1, 2])).toBeNull()
+    expect(extractTotal(null)).toBeNull()
   })
 })

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks"
 import { ApiError, api, token } from "./api"
-import { buildBody, collectionUrl, extractRows, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
+import { buildBody, collectionUrl, extractRows, extractTotal, pageQuery, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
 import type { AppModel, ResourceModel } from "./types"
 
 function useHash() {
@@ -94,18 +94,37 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
   const [err, setErr] = useState("")
   const fail = useRequest(onAuth)
   const op = res.operations.list
+  const pagination = res.pagination
+  const size = pagination ? pageSize(pagination) : 0
+  const [pageIndex, setPageIndex] = useState(0) // server-side pagination only
+  const [total, setTotal] = useState<number | null>(null)
   const load = () => {
     if (!op) return
-    api(op.method.toUpperCase(), collectionUrl(res, parentId)).then((d) => setRows(extractRows(d))).catch((e) => setErr(fail(e)))
+    const url = collectionUrl(res, parentId) + (pagination ? `?${pageQuery(pagination, pageIndex, size)}` : "")
+    api(op.method.toUpperCase(), url)
+      .then((d) => {
+        const r = extractRows(d)
+        setRows(r)
+        setTotal(extractTotal(d))
+        if (pagination && r.length === 0 && pageIndex > 0) setPageIndex(pageIndex - 1) // e.g. deleted the last row of the last page
+      })
+      .catch((e) => setErr(fail(e)))
   }
-  useEffect(load, [res.name, parentId])
+  useEffect(load, [res.name, parentId, pageIndex])
   const cols = listColumns(res)
   const [q, setQ] = useState("")
   const [sortBy, setSortBy] = useState<string | null>(null)
   const [dir, setDir] = useState<1 | -1>(1)
   const [page, setPage] = useState(1)
   const view = rows ? sortRows(filterRows(rows, cols, q), cols.find((c) => c.name === sortBy) ?? null, dir) : []
-  const pg = paginate(view, page, 20)
+  const pg = pagination
+    ? {
+        items: view,
+        page: pageIndex + 1,
+        pages: total !== null ? Math.max(1, Math.ceil(total / size)) : pageIndex + 1 + (rows && rows.length >= size ? 1 : 0),
+      }
+    : paginate(view, page, 20)
+  const goto = (n: number) => (pagination ? setPageIndex(n - 1) : setPage(n))
   const toggleSort = (name: string) => {
     if (sortBy === name) setDir(dir === 1 ? -1 : 1)
     else { setSortBy(name); setDir(1) }
@@ -128,7 +147,7 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
       {op && rows === null && !err && <p class="muted">Loading…</p>}
       {rows && rows.length === 0 && <p class="muted">Nothing here yet.</p>}
       {rows && rows.length > 0 && (
-        <input type="search" class="search" placeholder="Search…" aria-label="Search" value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
+        <input type="search" class="search" placeholder={pagination ? "Search this page…" : "Search…"} aria-label="Search" value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
       )}
       {rows && rows.length > 0 && view.length === 0 && <p class="muted">No matches.</p>}
       {rows && view.length > 0 && (
@@ -162,11 +181,14 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
           </table>
         </div>
       )}
-      {pg.pages > 1 && (
+      {pagination && rows && rows.length > 0 && <p class="muted">Search and sorting apply to the loaded page only.</p>}
+      {(pg.pages > 1 || pg.page > 1) && (
         <div class="bar pager">
-          <button class="ghost" disabled={pg.page <= 1} onClick={() => setPage(pg.page - 1)}>Previous</button>
-          <span class="muted">Page {pg.page} of {pg.pages} · {view.length} rows</span>
-          <button class="ghost" disabled={pg.page >= pg.pages} onClick={() => setPage(pg.page + 1)}>Next</button>
+          <button class="ghost" disabled={pg.page <= 1} onClick={() => goto(pg.page - 1)}>Previous</button>
+          <span class="muted">
+            Page {pg.page}{total !== null || !pagination ? ` of ${pg.pages}` : ""} · {pagination ? (total !== null ? `${total} rows` : `${rows?.length ?? 0} rows on this page`) : `${view.length} rows`}
+          </span>
+          <button class="ghost" disabled={pg.page >= pg.pages} onClick={() => goto(pg.page + 1)}>Next</button>
         </div>
       )}
     </>
