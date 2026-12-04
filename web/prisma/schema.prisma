@@ -1,0 +1,18 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Waitlist {
+  id        Int      @id @default(autoincrement())
+  /// Stored lowercase; uniqueness is therefore case-insensitive.
+  email     String   @unique
+  useCase   String?  @map("use_case")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("waitlist")
+}

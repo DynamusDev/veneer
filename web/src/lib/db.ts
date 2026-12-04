@@ -1,10 +1,12 @@
-import { Pool } from "pg"
+import { PrismaPg } from "@prisma/adapter-pg"
+import { PrismaClient } from "@/generated/prisma/client"
 
-let pool: Pool | undefined
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient }
 
-export function getPool(): Pool | null {
+/** Returns null when DATABASE_URL is not configured. */
+export function getDb(): PrismaClient | null {
   const url = process.env.DATABASE_URL
   if (!url) return null
-  pool ??= new Pool({ connectionString: url, max: 3, ssl: { rejectUnauthorized: true } })
-  return pool
+  globalForPrisma.prisma ??= new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) })
+  return globalForPrisma.prisma
 }
