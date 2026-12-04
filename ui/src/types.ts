@@ -7,6 +7,12 @@ export interface FieldModel {
   format: string | null
   enum: (string | number)[] | null
 }
+export interface Theme {
+  name?: string
+  accent?: string
+  logo?: string
+  icon?: string
+}
 export interface Pagination {
   style: "offset" | "page"
   sizeParam: string
@@ -31,6 +37,7 @@ export interface ResourceModel {
   formFields: FieldModel[]
 }
 export interface AppModel {
+  theme?: Theme | null
   title: string
   resources: ResourceModel[]
   unsupported: string[]

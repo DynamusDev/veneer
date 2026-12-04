@@ -1,9 +1,9 @@
 // App-shell cache only. API calls and the resource model always go to the network.
-const CACHE = "veneer-shell-v3"
+const CACHE = "veneer-shell-v4"
 const scope = self.registration.scope
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([scope, scope + "manifest.webmanifest", scope + "icon.svg", scope + "icon-192.png"])))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([scope, scope + "icon.svg", scope + "icon-192.png"])))
   self.skipWaiting()
 })
 
@@ -17,7 +17,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request
   const url = new URL(req.url)
   if (req.method !== "GET" || url.origin !== location.origin || !url.href.startsWith(scope)) return
-  if (url.pathname.endsWith("_veneer.json")) return // always fresh
+  if (url.pathname.endsWith("_veneer.json") || url.pathname.endsWith("manifest.webmanifest")) return // always fresh (the manifest can be themed)
   e.respondWith(
     fetch(req)
       .then((res) => {

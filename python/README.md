@@ -24,6 +24,22 @@ pip install dist/veneer-0.0.1-py3-none-any.whl fastapi uvicorn
 - Wheel installed in a clean venv, demo FastAPI app (`examples/fastapi_demo`), real browser: login, list, create (with validation), edit, delete, 401 -> back to login, service worker registered and active at `/app/`, manifest served.
 - Bundle: ~8.7 KB gzip JS.
 
+## White-label theme
+
+For agencies and teams that hand the screens to someone else. All keys are optional:
+
+```python
+mount(app, theme={"name": "Acme Orders", "accent": "#0ea5e9",
+                  "logo": "/static/acme.svg", "icon": "https://cdn.example.com/acme-512.png"})
+```
+Node: `veneer({ spec, theme })`. CLI: `veneer serve openapi.json --api-url ... --name "Acme Orders" --accent "#0ea5e9" --logo ... --icon ...`.
+
+- `name`: header, browser tab and installed-app name (default: the OpenAPI title). `logo`: shown in the header. `accent`: buttons, links, selection. `icon`: a 512x512 PNG for the installed app and the favicon. Without `icon` the installed app keeps the generic Veneer icon, so set it if the client must not see the name.
+- Values are checked against a short allow-list (hex colour; `https://`, `/path`, `./path` or base64 image `data:` URIs; name up to 60 characters) and a bad value fails at mount time, because they end up in CSS and in an `<img>` on your users' page.
+- A dark brand colour is lightened until it reaches 3:1 contrast on the dark page; text on buttons switches between near-black and white.
+- Verified in a browser (demo app with a dark red accent, logo and name): the Veneer name is not in the page text or the tab title. Not verified: the installed-app icon and name on a real device, and a PNG `icon`. Internal storage keys still start with `veneer.` (not visible to users).
+- Not supported yet: custom fonts, light theme, several themes per app.
+
 ## Product UI languages
 
 English and Brazilian Portuguese, chosen from the saved choice (localStorage), then the browser language, then English; a button in the header switches. Names that come from your API (resources, fields, error messages from the backend) are shown as they are. Verified in a browser: auto-detection from a pt-BR browser, switching on the form screen (validation errors are retranslated), and persistence after reload. Not verified: right-to-left or other languages.

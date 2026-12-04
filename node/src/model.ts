@@ -40,6 +40,8 @@ export interface SearchModel {
   param: string
 }
 export interface AppModel {
+  /** Set by the adapters from their `theme` option; null when none. */
+  theme?: import("./theme.js").Theme | null
   title: string
   resources: ResourceModel[]
   unsupported: string[]

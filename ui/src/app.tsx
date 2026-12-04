@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import { ApiError, api, token } from "./api"
 import { type FieldError, buildBody, collectionUrl, extractRows, extractTotal, listUrl, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
 import { Icon } from "./icons"
+import { applyTheme } from "./theme"
 import { LANGS, LangContext, dictionaries, loadLang, saveLang, useT, type Lang } from "./i18n"
 import type { AppModel, FieldModel, ResourceModel } from "./types"
 
@@ -37,14 +38,15 @@ function Main({ other, setLang }: { other: Lang; setLang: (l: Lang) => void }) {
   useEffect(() => {
     fetch("./_veneer.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(t.loadError(r.status)))))
-      .then(setModel)
+      .then((m: AppModel) => { applyTheme(m.theme, m.theme?.name || m.title || "App"); setModel(m) })
       .catch((e) => setError(String(e.message ?? e)))
   }, [])
 
-  const sw = { other, setLang }
+  const brand = model ? model.theme?.name || model.title || "App" : ""
+  const sw = { other, setLang, brand, logo: model?.theme?.logo }
   if (error) return <Shell {...sw}><p class="err" role="alert">{error}</p></Shell>
   if (!model) return <Shell {...sw}><p class="muted">{t.loading}</p></Shell>
-  if (!authed) return <Shell {...sw} title={model.title}><Login onDone={() => setAuthed(true)} /></Shell>
+  if (!authed) return <Shell {...sw}><Login onDone={() => setAuthed(true)} /></Shell>
 
   const { res, parentId, sub } = parseRoute(hash, model.resources)
   const topLevel = model.resources.filter((r) => !r.parent)
@@ -52,7 +54,7 @@ function Main({ other, setLang }: { other: Lang; setLang: (l: Lang) => void }) {
   const logout = () => { token.clear(); setAuthed(false) }
 
   return (
-    <Shell {...sw} title={model.title} onLogout={logout}>
+    <Shell {...sw} onLogout={logout}>
       <div class="layout">
         <nav aria-label={t.resourcesAria}>
           {topLevel.map((r) => (
@@ -74,12 +76,15 @@ function Main({ other, setLang }: { other: Lang; setLang: (l: Lang) => void }) {
   )
 }
 
-function Shell(p: { title?: string; onLogout?: () => void; other: Lang; setLang: (l: Lang) => void; children: preact.ComponentChildren }) {
+function Shell(p: { brand: string; logo?: string; onLogout?: () => void; other: Lang; setLang: (l: Lang) => void; children: preact.ComponentChildren }) {
   const t = useT()
   return (
     <>
       <header>
-        <strong>{p.title || "Veneer"}</strong>
+        <span class="brand">
+          {p.logo && <img src={p.logo} alt="" height="24" onError={(e) => { e.currentTarget.style.display = "none" }} />}
+          <strong>{p.brand}</strong>
+        </span>
         <span class="bar">
           <button class="ghost" lang={dictionaries[p.other].htmlLang} aria-label={t.switchAria} onClick={() => p.setLang(p.other)}><Icon name="globe" />{t.switchTo}</button>
           {p.onLogout && <button class="ghost" onClick={p.onLogout}><Icon name="log-out" />{t.logout}</button>}

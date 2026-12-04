@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 from .loader import SpecError, load_spec
 from .resources import detect_resources
+from .theme import ThemeError, manifest_for, validate_theme
 
 STATIC = Path(__file__).parent / "static"
 FORWARD_REQ = {"authorization", "content-type", "accept"}
@@ -39,6 +40,7 @@ def make_handler(model: dict, api_url: str, mount: str = "/app"):
     mount = "/" + mount.strip("/")
     api = api_url.rstrip("/")
     model_bytes = json.dumps(model).encode()
+    manifest_bytes = json.dumps(manifest_for(model.get("theme"), model.get("title", ""))).encode() if model.get("theme") else None
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -92,6 +94,8 @@ def make_handler(model: dict, api_url: str, mount: str = "/app"):
                 self.send_header("Location", mount + "/")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
+            elif manifest_bytes and path == f"{mount}/manifest.webmanifest":
+                self._send(200, manifest_bytes, "application/manifest+json", {"Cache-Control": "no-store"})
             elif path == f"{mount}/_veneer.json":
                 self._send(200, model_bytes, "application/json", {"Cache-Control": "no-store"})
             elif path.startswith(mount + "/"):
@@ -114,6 +118,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--api-url", help="backend base URL (default: origin of a URL spec)")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8800)
+    s.add_argument("--name", help="app name shown to users (white-label)")
+    s.add_argument("--accent", help="accent colour as hex, e.g. #0ea5e9")
+    s.add_argument("--logo", help="logo: https:// URL, /path, ./path or base64 image data: URI")
+    s.add_argument("--icon", help="512x512 PNG for the installed app (same forms as --logo)")
     args = p.parse_args(argv)
 
     if not (STATIC / "index.html").exists():
@@ -135,8 +143,14 @@ def main(argv: list[str] | None = None) -> int:
         print("error: --api-url must start with http:// or https://", file=sys.stderr)
         return 1
 
+    try:
+        theme = validate_theme({k: v for k in ("name", "accent", "logo", "icon") if (v := getattr(args, k))})
+    except ThemeError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     res = detect_resources(spec)
     model = res.to_dict(title=spec.get("info", {}).get("title", ""))
+    model["theme"] = theme
     print(f"read {len(res.resources)} resource(s), {len(res.unsupported)} unsupported endpoint(s)")
     server = ThreadingHTTPServer((args.host, args.port), make_handler(model, api_url))
     print(f"UI: http://{args.host}:{args.port}/app/   backend: {api_url}   (Ctrl+C to stop)")

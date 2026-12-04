@@ -3,10 +3,17 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import { dirname, extname, join, normalize, resolve as resolvePath, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { detectResources, loadSpec, type AppModel } from "./model.js"
+import { manifestFor, validateTheme, type Theme } from "./theme.js"
 
 export interface VeneerOptions {
   /** OpenAPI document (3.0 / 3.1), or a function returning it (called on every model request). */
   spec: object | (() => object | Promise<object>)
+  /**
+   * White-label the app for the people who use it (all keys optional): name, accent (hex), logo and icon
+   * (https URL, /path, ./path or base64 image data: URI). `icon` should be a 512x512 PNG; without it the
+   * installed app shows the generic Veneer icon. Throws ThemeError right away if a value is not allowed.
+   */
+  theme?: Theme
 }
 
 type Next = (err?: unknown) => void
@@ -33,12 +40,13 @@ export function veneer(opts: VeneerOptions) {
   if (!existsSync(join(STATIC_DIR, "index.html"))) {
     throw new Error("Veneer UI bundle is missing from this install (static/index.html).")
   }
+  const theme = validateTheme(opts.theme)
   let cached: AppModel | null = null
   const getModel = async (): Promise<AppModel> => {
     if (cached && typeof opts.spec !== "function") return cached
     const raw = typeof opts.spec === "function" ? await opts.spec() : opts.spec
     const spec = loadSpec(raw)
-    const model = detectResources(spec, String(spec.info?.title ?? ""))
+    const model = { ...detectResources(spec, String(spec.info?.title ?? "")), theme }
     if (typeof opts.spec !== "function") cached = model
     return model
   }
@@ -57,6 +65,10 @@ export function veneer(opts: VeneerOptions) {
       }
       if (url.pathname === "/_veneer.json") {
         return send(res, 200, "application/json", JSON.stringify(await getModel()), { "Cache-Control": "no-store" }, req.method === "HEAD")
+      }
+      if (theme && url.pathname === "/manifest.webmanifest") {
+        const title = (await getModel()).title
+        return send(res, 200, "application/manifest+json", JSON.stringify(manifestFor(theme, title)), { "Cache-Control": "no-store" }, req.method === "HEAD")
       }
       let rel: string
       try {

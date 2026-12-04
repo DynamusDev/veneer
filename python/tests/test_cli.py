@@ -94,3 +94,36 @@ def test_cli_errors(capsys):
     assert main(["serve", str(FIX / "fastapi_real.json"), "--api-url", "ftp://x"]) == 1
     err = capsys.readouterr().err
     assert "not found" in err and "--api-url is required" in err and "http://" in err
+
+
+def themed_ui():
+    model = detect_resources(load_spec(FIX / "fastapi_real.json")).to_dict(title="Demo API")
+    model["theme"] = {"name": "Acme Orders", "accent": "#e11d48", "icon": "https://cdn.example.com/i.png"}
+    ui, url = start(make_handler(model, "http://127.0.0.1:9"))
+    return ui, url
+
+
+def test_themed_app_serves_the_theme_in_the_model_and_a_matching_manifest():
+    ui, url = themed_ui()
+    try:
+        model = json.loads(get(f"{url}/app/_veneer.json")[1])
+        assert model["theme"]["accent"] == "#e11d48"
+        status, body, headers = get(f"{url}/app/manifest.webmanifest")
+        manifest = json.loads(body)
+        assert status == 200 and headers["Content-Type"] == "application/manifest+json"
+        assert manifest["name"] == "Acme Orders"
+        assert manifest["icons"][0]["src"] == "https://cdn.example.com/i.png"
+    finally:
+        ui.shutdown()
+
+
+def test_unthemed_app_still_serves_the_generic_static_manifest(servers):
+    ui_url, _ = servers
+    status, body, _ = get(f"{ui_url}/app/manifest.webmanifest")
+    assert status == 200 and json.loads(body)["short_name"] == "Veneer"
+
+
+@pytest.mark.parametrize("flag,value", [("--accent", "red"), ("--logo", "javascript:alert(1)"), ("--name", "   ")])
+def test_cli_rejects_a_bad_theme_before_serving(flag, value, capsys):
+    assert main(["serve", str(FIX / "fastapi_real.json"), "--api-url", "http://127.0.0.1:9", flag, value]) == 1
+    assert "theme" in capsys.readouterr().err

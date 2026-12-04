@@ -14,7 +14,7 @@ veneer = "veneer.cli:main"
 
 [project.optional-dependencies]
 fastapi = ["fastapi"]
-dev = ["pytest", "fastapi", "httpx"]
+dev = ["pytest", "fastapi", "httpx", "opentelemetry-api<1.46"]  # fastapi 0.165.x returns 500 on every request with opentelemetry-api>=1.46 (docs/upstream-fastapi-issue.md)
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/veneer"]

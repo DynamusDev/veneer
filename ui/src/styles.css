@@ -4,7 +4,7 @@
   --bg:#07110c;--side:#050d09;--panel:#0c1711;--raised:#13201a;
   --line:rgba(216,243,230,.09);
   --tx:#e6efe9;--tx2:#a3b3aa;--mut:#7d8d84;
-  --g:#2ee59d;--on-g:#03140c;--err:#ef6f6c;
+  --g:#2ee59d;--on-g:#03140c;--g-hover:#5beeb4;--err:#ef6f6c;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --ease:cubic-bezier(.2,0,0,1);
   color-scheme:dark
@@ -17,6 +17,8 @@ a:hover{color:var(--g)}
 
 header{display:flex;justify-content:space-between;align-items:center;height:56px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--side)}
 header strong{font-weight:500;font-size:15px}
+.brand{display:inline-flex;align-items:center;gap:12px}
+.brand img{height:24px;width:auto;max-width:160px;object-fit:contain}
 header .bar{margin:0;gap:8px}
 main{max-width:1280px;margin:0 auto;padding:32px 24px 64px}
 .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start}
@@ -46,7 +48,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--g);justify-self:s
 label:has(input[type=checkbox]){grid-template-columns:auto 1fr;align-items:center;justify-content:start;gap:12px}
 
 button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;background:var(--g);color:var(--on-g);border:0;border-radius:8px;padding:0 16px;font:500 14px/20px inherit;cursor:pointer;transition:background-color 120ms var(--ease),color 120ms var(--ease),transform 120ms var(--ease)}
-button:hover,.btn:hover{background:#5beeb4;color:var(--on-g)}
+button:hover,.btn:hover{background:var(--g-hover);color:var(--on-g)}
 button:active,.btn:active{transform:scale(.98)}
 button:disabled{opacity:.5;cursor:default;transform:none}
 button.ghost{background:transparent;color:var(--tx2);padding:0 12px}

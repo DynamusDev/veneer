@@ -1,0 +1,30 @@
+{
+  "valid": [
+    {"name": "name only", "input": {"name": "Acme Orders"}, "expected": {"name": "Acme Orders"}},
+    {"name": "short hex is expanded and lowercased", "input": {"accent": "#0AF"}, "expected": {"accent": "#00aaff"}},
+    {"name": "all keys, name trimmed", "input": {"name": "  Acme  ", "accent": "#E11D48", "logo": "/static/acme.svg", "icon": "https://cdn.example.com/acme-512.png"}, "expected": {"name": "Acme", "accent": "#e11d48", "logo": "/static/acme.svg", "icon": "https://cdn.example.com/acme-512.png"}},
+    {"name": "relative logo", "input": {"logo": "./acme.svg"}, "expected": {"logo": "./acme.svg"}},
+    {"name": "data uri logo", "input": {"logo": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="}, "expected": {"logo": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="}},
+    {"name": "non-ascii name", "input": {"name": "Pedidos São João"}, "expected": {"name": "Pedidos São João"}},
+    {"name": "empty object means no theme", "input": {}, "expected": null},
+    {"name": "null means no theme", "input": null, "expected": null}
+  ],
+  "invalid": [
+    {"name": "unknown key", "input": {"color": "#fff"}},
+    {"name": "accent is not hex", "input": {"accent": "red"}},
+    {"name": "accent with css injection", "input": {"accent": "#fff; background:url(x)"}},
+    {"name": "accent wrong length", "input": {"accent": "#12345"}},
+    {"name": "logo javascript scheme", "input": {"logo": "javascript:alert(1)"}},
+    {"name": "logo protocol-relative", "input": {"logo": "//evil.example/x.png"}},
+    {"name": "logo plain http", "input": {"logo": "http://example.com/x.png"}},
+    {"name": "logo with a quote", "input": {"logo": "/a\"onerror=\"x"}},
+    {"name": "logo with whitespace", "input": {"logo": "/a b.png"}},
+    {"name": "data uri that is not an image", "input": {"logo": "data:text/html;base64,PGgxPg=="}},
+    {"name": "icon scheme not allowed", "input": {"icon": "ftp://example.com/i.png"}},
+    {"name": "name too long", "input": {"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}},
+    {"name": "name empty after trim", "input": {"name": "   "}},
+    {"name": "name is not a string", "input": {"name": 5}},
+    {"name": "name with a control character", "input": {"name": "a\u0007b"}},
+    {"name": "theme is not an object", "input": "blue"}
+  ]
+}
