@@ -40,7 +40,8 @@
      "method": "get",
      "path": "/tags/"
     }
-   }
+   },
+   "parent": null
   },
   {
    "collectionPath": "/users",
@@ -169,15 +170,189 @@
      "method": "put",
      "path": "/users/{uid}"
     }
+   },
+   "parent": null
+  },
+  {
+   "collectionPath": "/teams",
+   "fields": [],
+   "formFields": [],
+   "idParam": "tid",
+   "itemPath": "/teams/{tid}",
+   "name": "teams",
+   "operations": {
+    "detail": {
+     "method": "get",
+     "path": "/teams/{tid}"
+    },
+    "list": {
+     "method": "get",
+     "path": "/teams"
+    }
+   },
+   "parent": null
+  },
+  {
+   "collectionPath": "/loners",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "loners",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/loners"
+    }
+   },
+   "parent": null
+  },
+  {
+   "collectionPath": "/teams/{team_id}/members",
+   "fields": [
+    {
+     "enum": null,
+     "format": null,
+     "name": "id",
+     "nullable": false,
+     "readOnly": true,
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "enum": null,
+     "format": "email",
+     "name": "email",
+     "nullable": false,
+     "readOnly": false,
+     "required": true,
+     "type": "string"
+    },
+    {
+     "enum": [
+      "admin",
+      "member"
+     ],
+     "format": null,
+     "name": "role",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "either",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "mixed",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "plain",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    }
+   ],
+   "formFields": [
+    {
+     "enum": null,
+     "format": "email",
+     "name": "email",
+     "nullable": false,
+     "readOnly": false,
+     "required": true,
+     "type": "string"
+    },
+    {
+     "enum": [
+      "admin",
+      "member"
+     ],
+     "format": null,
+     "name": "role",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "either",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "mixed",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "plain",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    }
+   ],
+   "idParam": "mid",
+   "itemPath": "/teams/{team_id}/members/{mid}",
+   "name": "members",
+   "operations": {
+    "create": {
+     "method": "post",
+     "path": "/teams/{team_id}/members"
+    },
+    "delete": {
+     "method": "delete",
+     "path": "/teams/{team_id}/members/{mid}"
+    },
+    "detail": {
+     "method": "get",
+     "path": "/teams/{team_id}/members/{mid}"
+    },
+    "list": {
+     "method": "get",
+     "path": "/teams/{team_id}/members"
+    }
+   },
+   "parent": {
+    "name": "teams",
+    "param": "team_id"
    }
   }
  ],
  "title": "Edge cases",
  "unsupported": [
   "OPTIONS /users: method not mapped to a screen",
-  "GET /a/{x}/b/{y}: nested or unrecognised path shape",
   "TRACE /users/{uid}: method not mapped to a screen",
   "GET /orphans/{oid}: item path without a collection path",
-  "DELETE /orphans/{oid}: item path without a collection path"
+  "DELETE /orphans/{oid}: item path without a collection path",
+  "GET /loners/{lid}/things: nested path without a matching parent resource",
+  "GET /a/{x}/b/{y}: nested path without a matching parent resource",
+  "GET /teams/{tid}/members/{mid}/notes: nested or unrecognised path shape"
  ]
 }

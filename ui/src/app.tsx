@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks"
 import { ApiError, api, token } from "./api"
-import { buildBody, extractRows, filterRows, itemUrl, listColumns, paginate, rowId, sortRows, toRaw } from "./lib"
+import { buildBody, collectionUrl, extractRows, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
 import type { AppModel, ResourceModel } from "./types"
 
 function useHash() {
@@ -30,22 +30,23 @@ export function App() {
   if (!model) return <Shell><p class="muted">Loading…</p></Shell>
   if (!authed) return <Shell title={model.title}><Login onDone={() => setAuthed(true)} /></Shell>
 
-  const [, resName, sub] = hash.split("/")
-  const res = model.resources.find((r) => r.name === resName) ?? null
+  const { res, parentId, sub } = parseRoute(hash, model.resources)
+  const topLevel = model.resources.filter((r) => !r.parent)
+  const activeTop = res?.parent ? res.parent.name : res?.name
   const logout = () => { token.clear(); setAuthed(false) }
 
   return (
     <Shell title={model.title} onLogout={logout}>
       <div class="layout">
         <nav aria-label="Resources">
-          {model.resources.map((r) => (
-            <a key={r.name} href={`#/${r.name}`} aria-current={r.name === resName ? "page" : undefined}>{r.name}</a>
+          {topLevel.map((r) => (
+            <a key={r.name} href={`#/${r.name}`} aria-current={r.name === activeTop ? "page" : undefined}>{r.name}</a>
           ))}
         </nav>
         <section>
           {!res && <p class="muted">Pick a resource.</p>}
-          {res && !sub && <List res={res} onAuth={logout} />}
-          {res && sub && <Form key={res.name + sub} res={res} id={sub === "new" ? null : decodeURIComponent(sub)} onAuth={logout} />}
+          {res && !sub && <List key={res.name + (parentId ?? "")} res={res} parentId={parentId} nested={model.resources.filter((r) => r.parent?.name === res.name)} onAuth={logout} />}
+          {res && sub && <Form key={res.name + (parentId ?? "") + sub} res={res} parentId={parentId} id={sub === "new" ? null : sub} onAuth={logout} />}
           {model.unsupported.length > 0 && (
             <details class="muted"><summary>{model.unsupported.length} endpoint(s) not shown</summary>
               <ul>{model.unsupported.map((u) => <li key={u}><code>{u}</code></li>)}</ul>
@@ -88,16 +89,16 @@ function useRequest(onAuth: () => void) {
   }
 }
 
-function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
+function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId: string | null; nested: ResourceModel[]; onAuth: () => void }) {
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null)
   const [err, setErr] = useState("")
   const fail = useRequest(onAuth)
   const op = res.operations.list
   const load = () => {
     if (!op) return
-    api(op.method.toUpperCase(), op.path).then((d) => setRows(extractRows(d))).catch((e) => setErr(fail(e)))
+    api(op.method.toUpperCase(), collectionUrl(res, parentId)).then((d) => setRows(extractRows(d))).catch((e) => setErr(fail(e)))
   }
-  useEffect(load, [res.name])
+  useEffect(load, [res.name, parentId])
   const cols = listColumns(res)
   const [q, setQ] = useState("")
   const [sortBy, setSortBy] = useState<string | null>(null)
@@ -112,14 +113,15 @@ function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
 
   async function remove(id: string) {
     if (!res.operations.delete || !confirm(`Delete ${res.name} ${id}?`)) return
-    try { await api("DELETE", itemUrl(res, id)); load() } catch (e) { setErr(fail(e)) }
+    try { await api("DELETE", itemUrl(res, id, parentId)); load() } catch (e) { setErr(fail(e)) }
   }
 
   return (
     <>
+      {res.parent && <p><a href={`#/${res.parent.name}`}>← {res.parent.name}</a></p>}
       <div class="bar">
-        <h1>{res.name}</h1>
-        {res.operations.create && <a class="btn" href={`#/${res.name}/new`}>New</a>}
+        <h1>{res.parent ? `${res.name} · ${res.parent.name} #${parentId}` : res.name}</h1>
+        {res.operations.create && <a class="btn" href={`${resourceHref(res, parentId)}/new`}>New</a>}
       </div>
       {err && <p class="err" role="alert">{err}</p>}
       {!op && <p class="muted">This resource has no list endpoint.</p>}
@@ -149,7 +151,8 @@ function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
                   <tr key={id ?? i}>
                     {cols.map((c) => <td key={c.name}>{String(row[c.name] ?? "")}</td>)}
                     <td class="actions">
-                      {id && res.operations.detail && <a href={`#/${res.name}/${encodeURIComponent(id)}`}>Edit</a>}
+                      {id && nested.map((n) => <a key={n.name} href={resourceHref(n, id)}>{n.name}</a>)}
+                      {id && res.operations.detail && <a href={`${resourceHref(res, parentId)}/${encodeURIComponent(id)}`}>Edit</a>}
                       {id && res.operations.delete && <button class="ghost" onClick={() => remove(id)}>Delete</button>}
                     </td>
                   </tr>
@@ -170,7 +173,7 @@ function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
   )
 }
 
-function Form({ res, id, onAuth }: { res: ResourceModel; id: string | null; onAuth: () => void }) {
+function Form({ res, parentId, id, onAuth }: { res: ResourceModel; parentId: string | null; id: string | null; onAuth: () => void }) {
   const fields = res.formFields
   const [raw, setRaw] = useState<Record<string, string | boolean>>(toRaw(fields, null))
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -180,7 +183,7 @@ function Form({ res, id, onAuth }: { res: ResourceModel; id: string | null; onAu
 
   useEffect(() => {
     if (id === null) return
-    api<Record<string, unknown>>("GET", itemUrl(res, id)).then((row) => setRaw(toRaw(fields, row))).catch((e) => setErr(fail(e)))
+    api<Record<string, unknown>>("GET", itemUrl(res, id, parentId)).then((row) => setRaw(toRaw(fields, row))).catch((e) => setErr(fail(e)))
   }, [id])
 
   async function submit(e: Event) {
@@ -190,9 +193,9 @@ function Form({ res, id, onAuth }: { res: ResourceModel; id: string | null; onAu
     if (Object.keys(errors).length) return
     setBusy(true); setErr("")
     try {
-      if (id === null) await api("POST", res.collectionPath, body)
-      else await api(res.operations.update.method.toUpperCase(), itemUrl(res, id), body)
-      location.hash = `#/${res.name}`
+      if (id === null) await api("POST", collectionUrl(res, parentId), body)
+      else await api(res.operations.update.method.toUpperCase(), itemUrl(res, id, parentId), body)
+      location.hash = resourceHref(res, parentId)
     } catch (e) { setErr(fail(e)) } finally { setBusy(false) }
   }
 
@@ -221,7 +224,7 @@ function Form({ res, id, onAuth }: { res: ResourceModel; id: string | null; onAu
       ))}
       {err && <p class="err" role="alert">{err}</p>}
       <div class="bar">
-        <a href={`#/${res.name}`}>Cancel</a>
+        <a href={resourceHref(res, parentId)}>Cancel</a>
         {canSave && <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>}
       </div>
     </form>

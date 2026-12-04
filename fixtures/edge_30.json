@@ -1,40 +1,280 @@
 {
   "openapi": "3.0.3",
-  "info": {"title": "Edge cases", "version": "0"},
+  "info": {
+    "title": "Edge cases",
+    "version": "0"
+  },
   "paths": {
     "/tags/": {
-      "get": {"responses": {"200": {"content": {"application/json": {"schema": {"type": "array", "items": {"$ref": "#/components/schemas/Tag"}}}}}}}
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tag"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/users": {
-      "get": {"responses": {"default": {"content": {"application/json": {"schema": {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "#/components/schemas/User"}}}}}}}}},
-      "post": {"requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/User"}}}}, "responses": {"201": {}}},
-      "options": {"responses": {"200": {}}}
+      "get": {
+        "responses": {
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {}
+        }
+      },
+      "options": {
+        "responses": {
+          "200": {}
+        }
+      }
     },
     "/users/{uid}": {
-      "put": {"requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/User"}}}}, "responses": {"200": {}}},
-      "patch": {"requestBody": {"content": {"application/json": {"schema": {"type": "object", "properties": {"x": {"type": "string"}}}}}}, "responses": {"200": {}}},
-      "trace": {"responses": {"200": {}}}
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      },
+      "trace": {
+        "responses": {
+          "200": {}
+        }
+      }
     },
     "/orphans/{oid}": {
-      "get": {"responses": {"200": {}}},
-      "delete": {"responses": {"204": {}}}
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "responses": {
+          "204": {}
+        }
+      }
     },
     "/a/{x}/b/{y}": {
-      "get": {"responses": {"200": {}}}
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      }
     },
     "/empty": {
       "parameters": []
+    },
+    "/teams": {
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/teams/{tid}": {
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/teams/{team_id}/members": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {}
+        }
+      }
+    },
+    "/teams/{team_id}/members/{mid}": {
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      },
+      "delete": {
+        "responses": {
+          "204": {}
+        }
+      }
+    },
+    "/teams/{tid}/members/{mid}/notes": {
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/loners": {
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      }
+    },
+    "/loners/{lid}/things": {
+      "get": {
+        "responses": {
+          "200": {}
+        }
+      }
     }
   },
-  "components": {"schemas": {
-    "Tag": {"type": "object", "properties": {"label": {"type": "string", "nullable": true}, "meta": {"type": "object"}, "tags": {"type": "array", "items": {"type": "string"}}}},
-    "User": {"type": "object", "required": ["email"], "properties": {
-      "id": {"type": "integer", "readOnly": true},
-      "email": {"type": "string", "format": "email"},
-      "role": {"oneOf": [{"type": "string", "enum": ["admin", "member"]}, {"type": "null"}]},
-      "either": {"anyOf": [{"type": "string"}, {"type": "integer"}]},
-      "mixed": {"type": ["string", "integer", "null"]},
-      "plain": {}
-    }}
-  }}
+  "components": {
+    "schemas": {
+      "Tag": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "meta": {
+            "type": "object"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "member"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "either": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "mixed": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          },
+          "plain": {}
+        }
+      }
+    }
+  }
 }

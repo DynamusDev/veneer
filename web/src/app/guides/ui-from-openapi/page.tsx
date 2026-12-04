@@ -138,6 +138,7 @@ export default function Guide() {
             <li><code>GET /items</code> becomes a list screen with search, sorting and pagination; <code>POST /items</code> becomes the create form.</li>
             <li><code>GET /items/&#123;id&#125;</code> is the detail source; <code>PUT</code> or <code>PATCH</code> becomes the edit form; <code>DELETE</code> becomes a delete action.</li>
             <li>Form fields come from the request body schema: required flags, numbers, booleans, enums, and the nullable types FastAPI produces (<code>anyOf</code> with <code>null</code>).</li>
+            <li>One level of nesting works: <code>/items/&#123;id&#125;/comments</code> shows up as a "comments" link on each item row, with its own list and forms.</li>
             <li>Anything it cannot map is listed in the UI as an unsupported endpoint, never silently dropped.</li>
           </ul>
           <h3 className="pt-2 text-lg font-semibold">Mounting it</h3>
@@ -151,7 +152,7 @@ app.use("/app", veneer({ spec }))`}</code></pre>
           <h2>Limits today</h2>
           <ul className="space-y-1.5">
             <li>Pre-release: not published to PyPI or npm.</li>
-            <li>CRUD screens only. Nested routes such as <code>/items/&#123;id&#125;/comments</code> are reported, not rendered.</li>
+            <li>CRUD screens only. Nesting is supported one level deep; deeper routes are reported, not rendered.</li>
             <li>JSON request bodies only; no file uploads. Bearer-token login only.</li>
             <li>Search, sorting and pagination happen in the browser, on the full list the API returns.</li>
             <li>Tested most with FastAPI; the Node adapter passes its tests against shared fixtures but has less real-world use.</li>

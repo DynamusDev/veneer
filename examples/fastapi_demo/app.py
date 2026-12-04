@@ -64,3 +64,49 @@ def update_item(item_id: int, body: ItemIn):
 @app.delete("/items/{item_id}", status_code=204, dependencies=[Depends(auth)])
 def delete_item(item_id: int):
     DB.pop(item_id, None)
+
+
+class CommentIn(BaseModel):
+    text: str
+    author: Optional[str] = None
+
+
+class Comment(CommentIn):
+    id: int
+
+
+COMMENTS: dict[int, dict[int, Comment]] = {}
+
+
+@app.get("/items/{item_id}/comments", response_model=list[Comment], dependencies=[Depends(auth)])
+def list_comments(item_id: int):
+    return list(COMMENTS.get(item_id, {}).values())
+
+
+@app.post("/items/{item_id}/comments", response_model=Comment, status_code=201, dependencies=[Depends(auth)])
+def create_comment(item_id: int, body: CommentIn):
+    bucket = COMMENTS.setdefault(item_id, {})
+    new = Comment(id=max(bucket, default=0) + 1, **body.model_dump())
+    bucket[new.id] = new
+    return new
+
+
+@app.get("/items/{item_id}/comments/{comment_id}", response_model=Comment, dependencies=[Depends(auth)])
+def get_comment(item_id: int, comment_id: int):
+    try:
+        return COMMENTS[item_id][comment_id]
+    except KeyError:
+        raise HTTPException(404)
+
+
+@app.patch("/items/{item_id}/comments/{comment_id}", response_model=Comment, dependencies=[Depends(auth)])
+def update_comment(item_id: int, comment_id: int, body: CommentIn):
+    if comment_id not in COMMENTS.get(item_id, {}):
+        raise HTTPException(404)
+    COMMENTS[item_id][comment_id] = Comment(id=comment_id, **body.model_dump())
+    return COMMENTS[item_id][comment_id]
+
+
+@app.delete("/items/{item_id}/comments/{comment_id}", status_code=204, dependencies=[Depends(auth)])
+def delete_comment(item_id: int, comment_id: int):
+    COMMENTS.get(item_id, {}).pop(comment_id, None)

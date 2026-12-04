@@ -6,6 +6,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 _ITEM = re.compile(r"^(?P<col>/[^{}]+?)/\{(?P<param>[^{}]+)\}$")
+# One level of nesting: /parents/{pid}/children and /parents/{pid}/children/{cid}
+_NESTED_COL = re.compile(r"^(?P<parent>/[^{}]+?)/\{(?P<param>[^{}]+)\}(?P<child>/[^{}]+)$")
+_NESTED_ITEM = re.compile(r"^(?P<parent>/[^{}]+?)/\{(?P<param>[^{}]+)\}(?P<child>/[^{}]+)/\{(?P<cid>[^{}]+)\}$")
 _METHODS = ("get", "post", "put", "patch", "delete", "head", "options", "trace")
 
 
@@ -35,6 +38,7 @@ class Resource:
     operations: dict[str, Operation] = field(default_factory=dict)  # list/create/detail/update/delete
     fields: list[Field] = field(default_factory=list)  # read model (list / detail)
     form_fields: list[Field] = field(default_factory=list)  # write model (create / update body)
+    parent: dict | None = None  # {"name": parent resource, "param": path parameter holding the parent id}
 
 
 @dataclass
@@ -52,6 +56,7 @@ class Resources:
                     "collectionPath": r.collection_path,
                     "itemPath": r.item_path,
                     "idParam": r.id_param,
+                    "parent": r.parent,
                     "operations": {k: {"method": o.method, "path": o.path} for k, o in r.operations.items()},
                     "fields": [_field_dict(f) for f in r.fields],
                     "formFields": [_field_dict(f) for f in r.form_fields],
@@ -76,8 +81,7 @@ def detect_resources(spec: dict) -> Resources:
         if _ITEM.match(path):
             continue
         if "{" in path:
-            _note_all(out, path, item, "nested or unrecognised path shape")
-            continue
+            continue  # nested paths are handled after the top-level resources exist
         res = by_col.setdefault(path, Resource(name=path.strip("/").split("/")[-1] or "root", collection_path=path))
         if "get" in item:
             res.operations["list"] = Operation("get", path)
@@ -102,7 +106,42 @@ def detect_resources(spec: dict) -> Resources:
                 res.operations[op] = Operation(method, path)
         _note_other(out, path, item, {"get", "put", "patch", "delete"})
 
-    for res in by_col.values():
+    children: dict[str, Resource] = {}
+    templated = [(p, i) for p, i in paths.items() if "{" in p and not _ITEM.match(p)]
+    for path, item in templated:  # 3a: nested collections
+        m = _NESTED_COL.match(path)
+        if not m or _NESTED_ITEM.match(path):
+            continue
+        parent = by_col.get(m["parent"])
+        if parent is None or not parent.operations or parent.item_path is None:
+            _note_all(out, path, item, "nested path without a matching parent resource")
+            continue
+        res = Resource(name=m["child"].strip("/"), collection_path=path,
+                       parent={"name": parent.name, "param": m["param"]})
+        if "get" in item:
+            res.operations["list"] = Operation("get", path)
+        if "post" in item:
+            res.operations["create"] = Operation("post", path)
+        _note_other(out, path, item, {"get", "post"})
+        children[path] = res
+    for path, item in templated:  # 3b: nested items
+        m = _NESTED_ITEM.match(path)
+        if not m:
+            continue
+        res = children.get(f"{m['parent']}/{{{m['param']}}}{m['child']}")
+        if res is None:
+            _note_all(out, path, item, "nested path without a matching parent resource")
+            continue
+        res.item_path, res.id_param = path, m["cid"]
+        for method, op in (("get", "detail"), ("put", "update"), ("patch", "update"), ("delete", "delete")):
+            if method in item and op not in res.operations:
+                res.operations[op] = Operation(method, path)
+        _note_other(out, path, item, {"get", "put", "patch", "delete"})
+    for path, item in templated:  # 3c: everything else
+        if not _NESTED_COL.match(path) and not _NESTED_ITEM.match(path):
+            _note_all(out, path, item, "nested or unrecognised path shape")
+
+    for res in [*by_col.values(), *children.values()]:
         if not res.operations:
             continue
         res.fields = _fields_for(res, paths)

@@ -41,7 +41,7 @@ def test_recursive_ref_is_finite_and_marked():
 
 def test_unsupported_is_reported_not_dropped(items):
     joined = "\n".join(items.unsupported)
-    assert "GET /items/{item_id}/comments" in joined
+    assert "GET /items/{item_id}/comments" not in joined  # nested under an existing resource: now a screen
     assert "HEAD /health: method not mapped to a screen" in joined
     assert not any(u.startswith("GET /health") for u in items.unsupported)  # GET becomes a list screen
 
@@ -66,7 +66,7 @@ def test_rejects_remote_ref():
 
 def test_real_fastapi_output():
     r = detect_resources(load_spec(FIX / "fastapi_real.json"))
-    assert [x.name for x in r.resources] == ["items"]
+    assert [(x.name, (x.parent or {}).get("name")) for x in r.resources] == [("items", None), ("comments", "items")]
     items = r.resources[0]
     assert set(items.operations) == {"list", "create", "detail", "update", "delete"}
     f = {x.name: x for x in items.fields}
@@ -99,3 +99,29 @@ def test_matches_golden_model(name):
     got = detect_resources(spec).to_dict(title=spec.get("info", {}).get("title", ""))
     want = json.loads((FIX / "golden" / f"{name}.model.json").read_text())
     assert got == want  # regenerate with scripts/gen_golden.py only for intended changes
+
+
+def _edge():
+    return detect_resources(load_spec(FIX / "edge_30.json"))
+
+
+def test_nested_resource_is_attached_to_its_parent():
+    r = next(x for x in detect_resources(load_spec(FIX / "fastapi_real.json")).resources if x.name == "comments")
+    assert r.parent == {"name": "items", "param": "item_id"}
+    assert r.collection_path == "/items/{item_id}/comments" and r.id_param == "comment_id"
+    assert set(r.operations) == {"list", "create", "detail", "update", "delete"}
+    assert {f.name for f in r.form_fields} == {"text", "author"}
+
+
+def test_nested_parent_param_name_may_differ_from_parent_id_param():
+    members = next(x for x in _edge().resources if x.name == "members")
+    assert members.parent == {"name": "teams", "param": "team_id"}  # /teams/{tid} but /teams/{team_id}/members
+    assert set(members.operations) == {"list", "create", "detail", "delete"}
+
+
+def test_nested_without_usable_parent_or_deeper_levels_are_reported():
+    joined = "\n".join(_edge().unsupported)
+    assert "GET /loners/{lid}/things: nested path without a matching parent resource" in joined  # parent has no item route
+    assert "GET /a/{x}/b/{y}: nested path without a matching parent resource" in joined
+    assert "GET /teams/{tid}/members/{mid}/notes: nested or unrecognised path shape" in joined  # two levels
+    assert [x.name for x in _edge().resources if x.parent is None] == ["tags", "users", "teams", "loners"]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildBody, extractRows, filterRows, itemUrl, paginate, sortRows, toRaw } from "./lib"
+import { buildBody, collectionUrl, extractRows, fillPath, filterRows, itemUrl, paginate, parseRoute, resourceHref, sortRows, toRaw } from "./lib"
 import type { FieldModel, ResourceModel } from "./types"
 
 const f = (o: Partial<FieldModel> & { name: string }): FieldModel => ({
@@ -69,5 +69,34 @@ describe("list helpers", () => {
     expect(paginate(r, 3, 20).items.length).toBe(5)
     expect(paginate(r, 99, 20).page).toBe(3)
     expect(paginate([], 1, 20)).toEqual({ items: [], pages: 1, page: 1 })
+  })
+})
+
+describe("nested routes", () => {
+  const base = { fields: [], formFields: [], operations: {} }
+  const items = { ...base, name: "items", parent: null, collectionPath: "/items", itemPath: "/items/{item_id}", idParam: "item_id" } as ResourceModel
+  const comments = { ...base, name: "comments", parent: { name: "items", param: "item_id" }, collectionPath: "/items/{item_id}/comments", itemPath: "/items/{item_id}/comments/{comment_id}", idParam: "comment_id" } as ResourceModel
+  const topComments = { ...base, name: "comments", parent: null, collectionPath: "/comments", itemPath: "/comments/{id}", idParam: "id" } as ResourceModel
+  const all = [items, comments, topComments]
+
+  it("fills placeholders with encoded values and leaves unknown ones", () => {
+    expect(fillPath("/a/{x}/b/{y}", { x: "1/2" })).toBe("/a/1%2F2/b/{y}")
+  })
+  it("builds nested urls", () => {
+    expect(collectionUrl(comments, "7")).toBe("/items/7/comments")
+    expect(itemUrl(comments, "5", "7")).toBe("/items/7/comments/5")
+    expect(itemUrl(items, "7")).toBe("/items/7")
+    expect(resourceHref(comments, "7")).toBe("#/items/7/comments")
+    expect(resourceHref(items)).toBe("#/items")
+  })
+  it("parses routes and tells a nested resource from a top-level one with the same name", () => {
+    expect(parseRoute("/items", all)).toMatchObject({ res: items, parentId: null, sub: null })
+    expect(parseRoute("/items/7", all)).toMatchObject({ res: items, sub: "7" })
+    expect(parseRoute("/items/7/comments", all)).toMatchObject({ res: comments, parentId: "7", sub: null })
+    expect(parseRoute("/items/7/comments/new", all)).toMatchObject({ res: comments, parentId: "7", sub: "new" })
+    expect(parseRoute("/items/a%2Fb/comments/5", all)).toMatchObject({ res: comments, parentId: "a/b", sub: "5" })
+    expect(parseRoute("/comments", all)).toMatchObject({ res: topComments, parentId: null })
+    expect(parseRoute("/items/7/nope", all)).toMatchObject({ res: items, sub: "7" })
+    expect(parseRoute("/", all).res).toBeNull()
   })
 })

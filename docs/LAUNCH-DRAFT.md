@@ -7,9 +7,9 @@ Use only after: a domain exists, the waitlist works in production, and the packa
 
 I'm building Veneer: it reads your OpenAPI document and serves list / create / edit / delete screens, with login and PWA support, next to your FastAPI or Express backend. One line to mount it, no frontend project.
 
-What works today (tested in a browser against a small demo API): list with search, sorting and pagination, forms generated from your schemas, bearer-token login, installable shell. Python (FastAPI) is the most tested path; a Node adapter passes its tests but has less mileage.
+What works today (tested in a browser against a small demo API): list with search, sorting and pagination, one level of nested resources, forms generated from your schemas, bearer-token login, installable shell. Python (FastAPI) is the most tested path; a Node adapter passes its tests but has less mileage.
 
-What it does not do yet: nested routes, file uploads, custom screens, OAuth flows. It is not published yet.
+What it does not do yet: nesting deeper than one level, file uploads, custom screens, OAuth flows. It is not published yet.
 
 I'd like to talk to 10 people who have a backend and no frontend capacity: how do you handle screens today? 15-minute calls, no pitch. Reply here or join the waitlist: <link, after the domain exists>
 

@@ -18,6 +18,7 @@ export interface FieldModel {
 }
 export interface ResourceModel {
   name: string
+  parent: { name: string; param: string } | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null
@@ -67,10 +68,14 @@ function resolve(node: unknown, root: J, stack: string[]): unknown {
 }
 
 const ITEM = /^(\/[^{}]+?)\/\{([^{}]+)\}$/
+// One level of nesting: /parents/{pid}/children and /parents/{pid}/children/{cid}
+const NESTED_COL = /^(\/[^{}]+?)\/\{([^{}]+)\}(\/[^{}]+)$/
+const NESTED_ITEM = /^(\/[^{}]+?)\/\{([^{}]+)\}(\/[^{}]+)\/\{([^{}]+)\}$/
 const METHODS = ["get", "post", "put", "patch", "delete", "head", "options", "trace"]
 
 interface Res {
   name: string
+  parent: { name: string; param: string } | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null
@@ -94,14 +99,11 @@ export function detectResources(spec: J, title = ""): AppModel {
 
   for (const [path, item] of Object.entries(paths)) {
     if (ITEM.test(path)) continue
-    if (path.includes("{")) {
-      noteAll(path, item, "nested or unrecognised path shape")
-      continue
-    }
+    if (path.includes("{")) continue // nested paths are handled after the top-level resources exist
     let res = byCol.get(path)
     if (!res) {
       const last = path.replace(/^\/+|\/+$/g, "").split("/").at(-1)
-      res = { name: last || "root", collectionPath: path, itemPath: null, idParam: null, operations: {}, fields: [], formFields: [] }
+      res = { name: last || "root", parent: null, collectionPath: path, itemPath: null, idParam: null, operations: {}, fields: [], formFields: [] }
       byCol.set(path, res)
     }
     if ("get" in item) res.operations.list = { method: "get", path }
@@ -129,8 +131,46 @@ export function detectResources(spec: J, title = ""): AppModel {
     noteOther(path, item, ["get", "put", "patch", "delete"])
   }
 
+  const children = new Map<string, Res>()
+  const templated = Object.entries(paths).filter(([p]) => p.includes("{") && !ITEM.test(p))
+  for (const [path, item] of templated) { // 3a: nested collections
+    const m = NESTED_COL.exec(path)
+    if (!m || NESTED_ITEM.test(path)) continue
+    const parent = byCol.get(m[1])
+    if (!parent || Object.keys(parent.operations).length === 0 || parent.itemPath === null) {
+      noteAll(path, item, "nested path without a matching parent resource")
+      continue
+    }
+    const res: Res = {
+      name: m[3].replace(/^\/+|\/+$/g, ""), parent: { name: parent.name, param: m[2] }, collectionPath: path,
+      itemPath: null, idParam: null, operations: {}, fields: [], formFields: [],
+    }
+    if ("get" in item) res.operations.list = { method: "get", path }
+    if ("post" in item) res.operations.create = { method: "post", path }
+    noteOther(path, item, ["get", "post"])
+    children.set(path, res)
+  }
+  for (const [path, item] of templated) { // 3b: nested items
+    const m = NESTED_ITEM.exec(path)
+    if (!m) continue
+    const res = children.get(`${m[1]}/{${m[2]}}${m[3]}`)
+    if (!res) {
+      noteAll(path, item, "nested path without a matching parent resource")
+      continue
+    }
+    res.itemPath = path
+    res.idParam = m[4]
+    for (const [method, op] of [["get", "detail"], ["put", "update"], ["patch", "update"], ["delete", "delete"]] as const) {
+      if (method in item && !(op in res.operations)) res.operations[op] = { method, path }
+    }
+    noteOther(path, item, ["get", "put", "patch", "delete"])
+  }
+  for (const [path, item] of templated) { // 3c: everything else
+    if (!NESTED_COL.test(path) && !NESTED_ITEM.test(path)) noteAll(path, item, "nested or unrecognised path shape")
+  }
+
   const resources: ResourceModel[] = []
-  for (const res of byCol.values()) {
+  for (const res of [...byCol.values(), ...children.values()]) {
     if (Object.keys(res.operations).length === 0) continue
     res.fields = fieldsFor(res, paths)
     res.formFields = formFieldsFor(res, paths)

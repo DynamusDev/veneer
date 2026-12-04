@@ -9,6 +9,8 @@ export interface FieldModel {
 }
 export interface ResourceModel {
   name: string
+  /** Set for a resource nested under another one: /parent/{param}/name */
+  parent: { name: string; param: string } | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null

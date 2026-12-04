@@ -105,7 +105,8 @@
      "method": "patch",
      "path": "/items/{item_id}"
     }
-   }
+   },
+   "parent": null
   },
   {
    "collectionPath": "/health",
@@ -119,12 +120,30 @@
      "method": "get",
      "path": "/health"
     }
+   },
+   "parent": null
+  },
+  {
+   "collectionPath": "/items/{item_id}/comments",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "comments",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/items/{item_id}/comments"
+    }
+   },
+   "parent": {
+    "name": "items",
+    "param": "item_id"
    }
   }
  ],
  "title": "Items API",
  "unsupported": [
-  "GET /items/{item_id}/comments: nested or unrecognised path shape",
   "HEAD /health: method not mapped to a screen"
  ]
 }

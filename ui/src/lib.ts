@@ -19,8 +19,48 @@ export function rowId(r: ResourceModel, row: Record<string, unknown>): string | 
   return key ? String(row[key]) : null
 }
 
-export function itemUrl(r: ResourceModel, id: string): string {
-  return (r.itemPath ?? "").replace(/\{[^}]+\}/, encodeURIComponent(id))
+/** Replace {name} placeholders with encoded values; unknown placeholders are left untouched. */
+export function fillPath(path: string, vars: Record<string, string>): string {
+  return path.replace(/\{([^}]+)\}/g, (m, k: string) => (k in vars ? encodeURIComponent(vars[k]) : m))
+}
+
+export function collectionUrl(r: ResourceModel, parentId?: string | null): string {
+  return fillPath(r.collectionPath, r.parent && parentId ? { [r.parent.param]: parentId } : {})
+}
+
+export function itemUrl(r: ResourceModel, id: string, parentId?: string | null): string {
+  const path = r.itemPath ?? ""
+  const vars: Record<string, string> = {}
+  if (r.parent && parentId) vars[r.parent.param] = parentId
+  if (r.idParam) vars[r.idParam] = id
+  else return fillPath(path, vars).replace(/\{[^}]+\}(?!.*\{)/, encodeURIComponent(id)) // unknown id param: fill the last placeholder
+  return fillPath(path, vars)
+}
+
+/** Hash route of a resource's list screen. */
+export function resourceHref(r: ResourceModel, parentId?: string | null): string {
+  return r.parent && parentId ? `#/${r.parent.name}/${encodeURIComponent(parentId)}/${r.name}` : `#/${r.name}`
+}
+
+export interface Route {
+  res: ResourceModel | null
+  parentId: string | null
+  sub: string | null // undefined path part: list; "new"; or an item id
+}
+
+/**
+ * #/items            -> list of items
+ * #/items/2          -> item 2           #/items/new -> create form
+ * #/items/2/comments -> comments of item 2 (nested resource), #/items/2/comments/5 etc.
+ */
+export function parseRoute(hash: string, resources: ResourceModel[]): Route {
+  const [, a, b, c, d] = hash.split("/")
+  if (a && b && c) {
+    const child = resources.find((r) => r.parent?.name === a && r.name === c)
+    if (child) return { res: child, parentId: decodeURIComponent(b), sub: d ? decodeURIComponent(d) : null }
+  }
+  const res = resources.find((r) => !r.parent && r.name === a) ?? null
+  return { res, parentId: null, sub: res && b ? decodeURIComponent(b) : null }
 }
 
 /** Turn raw form values (strings / booleans) into a typed JSON body. Returns errors per field. */

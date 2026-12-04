@@ -111,6 +111,88 @@
      "method": "patch",
      "path": "/items/{item_id}"
     }
+   },
+   "parent": null
+  },
+  {
+   "collectionPath": "/items/{item_id}/comments",
+   "fields": [
+    {
+     "enum": null,
+     "format": null,
+     "name": "text",
+     "nullable": false,
+     "readOnly": false,
+     "required": true,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "author",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "id",
+     "nullable": false,
+     "readOnly": false,
+     "required": true,
+     "type": "integer"
+    }
+   ],
+   "formFields": [
+    {
+     "enum": null,
+     "format": null,
+     "name": "text",
+     "nullable": false,
+     "readOnly": false,
+     "required": true,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "author",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "string"
+    }
+   ],
+   "idParam": "comment_id",
+   "itemPath": "/items/{item_id}/comments/{comment_id}",
+   "name": "comments",
+   "operations": {
+    "create": {
+     "method": "post",
+     "path": "/items/{item_id}/comments"
+    },
+    "delete": {
+     "method": "delete",
+     "path": "/items/{item_id}/comments/{comment_id}"
+    },
+    "detail": {
+     "method": "get",
+     "path": "/items/{item_id}/comments/{comment_id}"
+    },
+    "list": {
+     "method": "get",
+     "path": "/items/{item_id}/comments"
+    },
+    "update": {
+     "method": "patch",
+     "path": "/items/{item_id}/comments/{comment_id}"
+    }
+   },
+   "parent": {
+    "name": "items",
+    "param": "item_id"
    }
   }
  ],
