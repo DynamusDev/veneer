@@ -1,0 +1,28 @@
+import { LayoutList, Smartphone, Lock, Terminal } from "lucide-react"
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+
+const items = [
+  { icon: LayoutList, title: "Screens from your schema", text: "List, detail and edit forms generated from your endpoints and models." },
+  { icon: Smartphone, title: "Installable PWA", text: "Manifest, service worker and offline shell from day one." },
+  { icon: Lock, title: "Login included", text: "Bearer-token auth wired to the API you already have." },
+  { icon: Terminal, title: "One command", text: "Install, run, done. First target: Python and FastAPI. Node later." },
+]
+
+export function Features() {
+  return (
+    <section className="mx-auto max-w-5xl px-6 py-16">
+      <h2 className="mb-8 text-3xl font-semibold tracking-tight">What you get</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(({ icon: Icon, title, text }, i) => (
+          <Card key={title} className="animate-rise" style={{ animationDelay: `${i * 80}ms` }}>
+            <CardHeader>
+              <Icon className="mb-2 size-7 text-primary" aria-hidden="true" />
+              <CardTitle>{title}</CardTitle>
+              <CardDescription>{text}</CardDescription>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
+    </section>
+  )
+}

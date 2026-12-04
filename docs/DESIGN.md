@@ -15,7 +15,7 @@ One source of truth: the OpenAPI document. Everything else is derived.
 - `ui/` shared frontend bundle (TypeScript, small, no heavy framework decisions yet)
 - `python/veneer/` adapter + CLI (`veneer serve`)
 - `fixtures/` sample OpenAPI documents, including messy ones
-- `landing/` marketing page
+- `web/` marketing site (Next.js, Tailwind, shadcn/ui)
 - `docs/`
 
 ## Decisions open
