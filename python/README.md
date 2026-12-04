@@ -5,6 +5,13 @@ from veneer.fastapi import mount
 mount(app)          # UI at /app, model at /app/_veneer.json
 ```
 
+## CLI (any backend, preview/dev server)
+```bash
+veneer serve http://127.0.0.1:8911/openapi.json --port 8912   # backend derived from the spec URL
+veneer serve ./openapi.json --api-url http://127.0.0.1:8911    # local file needs --api-url
+```
+Serves the UI at `/app/` and proxies every other path to the backend (forwards `Authorization`, `Content-Type`, `Accept`). Standard library only; not meant for production. Check that the port you pick is free: it will happily proxy to whatever answers there.
+
 ## Build and install (from this repo, not published anywhere)
 ```bash
 cd ui && nvm use && npm install && npm run build   # writes python/src/veneer/static
@@ -21,4 +28,5 @@ pip install dist/veneer-0.0.1-py3-none-any.whl fastapi uvicorn
 - **FastAPI 0.165.1 + opentelemetry-api 1.46.0 return 500 on every request** (`TypeError: get_logger() takes 1 positional argument but 3 positional arguments...` inside `fastapi/telemetry`). Not caused by Veneer; pinning `opentelemetry-api<1.46` fixed it in the test venv (1.45.3). Not reported upstream yet.
 - PWA install prompt not tested in a browser; icon is SVG only (no 192/512 PNG).
 - No offline data, no CLI, no Node adapter, JSON specs only, local `$ref` only.
+- CLI tested only against the demo backend and with unit tests (proxy headers, 502, path traversal).
 - Only one demo backend tested; auth is bearer-token only.

@@ -9,6 +9,9 @@ description = "Reads an OpenAPI contract and builds a resource model for a gener
 requires-python = ">=3.10"
 dependencies = []
 
+[project.scripts]
+veneer = "veneer.cli:main"
+
 [project.optional-dependencies]
 fastapi = ["fastapi"]
 dev = ["pytest", "fastapi", "httpx"]
