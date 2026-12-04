@@ -23,6 +23,8 @@ export interface Dict {
   confirmDelete: (resource: string, id: string) => string
   create: string
   noListEndpoint: string
+  yes: string
+  no: string
   noMatches: string
   nothingYet: string
   search: string
@@ -62,6 +64,8 @@ const en: Dict = {
   confirmDelete: (r, id) => `Delete ${r} ${id}?`,
   create: "New",
   noListEndpoint: "This resource has no list endpoint.",
+  yes: "Yes",
+  no: "No",
   noMatches: "No matches.",
   nothingYet: "Nothing here yet.",
   search: "Search…",
@@ -101,6 +105,8 @@ const pt: Dict = {
   confirmDelete: (r, id) => `Excluir ${r} ${id}?`,
   create: "Novo",
   noListEndpoint: "Este recurso não tem endpoint de listagem.",
+  yes: "Sim",
+  no: "Não",
   noMatches: "Nenhum resultado.",
   nothingYet: "Nada por aqui ainda.",
   search: "Buscar…",

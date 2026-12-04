@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks"
 import { ApiError, api, token } from "./api"
 import { type FieldError, buildBody, collectionUrl, extractRows, extractTotal, listUrl, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
+import { Icon } from "./icons"
 import { LANGS, LangContext, dictionaries, loadLang, saveLang, useT, type Lang } from "./i18n"
-import type { AppModel, ResourceModel } from "./types"
+import type { AppModel, FieldModel, ResourceModel } from "./types"
 
 function useHash() {
   const [h, setH] = useState(location.hash.slice(1) || "/")
@@ -55,7 +56,7 @@ function Main({ other, setLang }: { other: Lang; setLang: (l: Lang) => void }) {
       <div class="layout">
         <nav aria-label={t.resourcesAria}>
           {topLevel.map((r) => (
-            <a key={r.name} href={`#/${r.name}`} aria-current={r.name === activeTop ? "page" : undefined}>{r.name}</a>
+            <a key={r.name} href={`#/${r.name}`} aria-current={r.name === activeTop ? "page" : undefined}><Icon name="list" />{r.name}</a>
           ))}
         </nav>
         <section>
@@ -80,8 +81,8 @@ function Shell(p: { title?: string; onLogout?: () => void; other: Lang; setLang:
       <header>
         <strong>{p.title || "Veneer"}</strong>
         <span class="bar">
-          <button class="ghost" lang={dictionaries[p.other].htmlLang} aria-label={t.switchAria} onClick={() => p.setLang(p.other)}>{t.switchTo}</button>
-          {p.onLogout && <button class="ghost" onClick={p.onLogout}>{t.logout}</button>}
+          <button class="ghost" lang={dictionaries[p.other].htmlLang} aria-label={t.switchAria} onClick={() => p.setLang(p.other)}><Icon name="globe" />{t.switchTo}</button>
+          {p.onLogout && <button class="ghost" onClick={p.onLogout}><Icon name="log-out" />{t.logout}</button>}
         </span>
       </header>
       <main>{p.children}</main>
@@ -100,6 +101,18 @@ function Login({ onDone }: { onDone: () => void }) {
       <p class="muted">{t.tokenNote}</p>
     </form>
   )
+}
+
+const isNum = (c: FieldModel) => c.type === "integer" || c.type === "number"
+
+/** One table cell: numbers right-aligned in mono, ids quiet mono, booleans as a status dot. */
+function Cell({ col, value }: { col: FieldModel; value: unknown }) {
+  const t = useT()
+  if (typeof value === "boolean")
+    return <td><span class="status"><i class={value ? "dot on" : "dot"} aria-hidden="true" />{value ? t.yes : t.no}</span></td>
+  const text = String(value ?? "")
+  if (col.name === "id" || col.name.endsWith("_id")) return <td class="mono">{text}</td>
+  return <td class={isNum(col) ? "num" : undefined}>{text}</td>
 }
 
 function useRequest(onAuth: () => void) {
@@ -167,17 +180,20 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
 
   return (
     <>
-      {res.parent && <p><a href={`#/${res.parent.name}`}>← {res.parent.name}</a></p>}
+      {res.parent && <a class="back" href={`#/${res.parent.name}`}><Icon name="arrow-left" />{res.parent.name}</a>}
       <div class="bar">
         <h1>{res.parent ? `${res.name} · ${res.parent.name} #${parentId}` : res.name}</h1>
-        {res.operations.create && <a class="btn" href={`${resourceHref(res, parentId)}/new`}>{t.create}</a>}
+        {res.operations.create && <a class="btn" href={`${resourceHref(res, parentId)}/new`}><Icon name="plus" />{t.create}</a>}
       </div>
       {err && <p class="err" role="alert">{err}</p>}
       {!op && <p class="muted">{t.noListEndpoint}</p>}
       {op && rows === null && !err && <p class="muted">{t.loading}</p>}
       {rows && rows.length === 0 && <p class="muted">{q.trim() ? t.noMatches : t.nothingYet}</p>}
       {rows && (rows.length > 0 || q !== "" || applied !== "") && (
-        <input type="search" class="search" placeholder={serverSearch || !pagination ? t.search : t.searchPage} aria-label={t.search.replace("…", "")} value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
+        <div class="searchbox">
+          <Icon name="search" />
+          <input type="search" class="search" placeholder={serverSearch || !pagination ? t.search : t.searchPage} aria-label={t.search.replace("…", "")} value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
+        </div>
       )}
       {rows && rows.length > 0 && view.length === 0 && <p class="muted">{t.noMatches}</p>}
       {rows && view.length > 0 && (
@@ -186,8 +202,8 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
             <thead>
               <tr>
                 {cols.map((c) => (
-                  <th key={c.name} aria-sort={sortBy === c.name ? (dir === 1 ? "ascending" : "descending") : undefined}>
-                    <button class="th" onClick={() => toggleSort(c.name)}>{c.name}{sortBy === c.name ? (dir === 1 ? " ▲" : " ▼") : ""}</button>
+                  <th key={c.name} class={isNum(c) ? "num" : undefined} aria-sort={sortBy === c.name ? (dir === 1 ? "ascending" : "descending") : undefined}>
+                    <button class="th" onClick={() => toggleSort(c.name)}>{c.name}{sortBy === c.name && <Icon name={dir === 1 ? "chevron-up" : "chevron-down"} />}</button>
                   </th>
                 ))}
                 <th />
@@ -198,11 +214,11 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
                 const id = rowId(res, row)
                 return (
                   <tr key={id ?? i}>
-                    {cols.map((c) => <td key={c.name}>{String(row[c.name] ?? "")}</td>)}
+                    {cols.map((c) => <Cell key={c.name} col={c} value={row[c.name]} />)}
                     <td class="actions">
-                      {id && nested.map((n) => <a key={n.name} href={resourceHref(n, id)}>{n.name}</a>)}
-                      {id && res.operations.detail && <a href={`${resourceHref(res, parentId)}/${encodeURIComponent(id)}`}>{t.edit}</a>}
-                      {id && res.operations.delete && <button class="ghost" onClick={() => remove(id)}>{t.delete}</button>}
+                      {id && nested.map((n) => <a class="sub" key={n.name} href={resourceHref(n, id)}>{n.name}<Icon name="chevron-right" /></a>)}
+                      {id && res.operations.detail && <a class="icon-btn" title={t.edit} aria-label={t.edit} href={`${resourceHref(res, parentId)}/${encodeURIComponent(id)}`}><Icon name="pencil" /></a>}
+                      {id && res.operations.delete && <button class="icon-btn danger" title={t.delete} aria-label={t.delete} onClick={() => remove(id)}><Icon name="trash" /></button>}
                     </td>
                   </tr>
                 )
@@ -214,11 +230,11 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
       {pagination && rows && rows.length > 0 && <p class="muted">{serverSearch ? t.noteServerSearch : t.noteLoadedPage}</p>}
       {(pg.pages > 1 || pg.page > 1) && (
         <div class="bar pager">
-          <button class="ghost" disabled={pg.page <= 1} onClick={() => goto(pg.page - 1)}>{t.previous}</button>
+          <button class="ghost" disabled={pg.page <= 1} onClick={() => goto(pg.page - 1)}><Icon name="chevron-left" />{t.previous}</button>
           <span class="muted">
             {t.pageOf(pg.page, total !== null || !pagination ? pg.pages : null)} · {pagination ? (total !== null ? t.rowsTotal(total) : t.rowsOnPage(rows?.length ?? 0)) : t.rowsTotal(view.length)}
           </span>
-          <button class="ghost" disabled={pg.page >= pg.pages} onClick={() => goto(pg.page + 1)}>{t.next}</button>
+          <button class="ghost" disabled={pg.page >= pg.pages} onClick={() => goto(pg.page + 1)}>{t.next}<Icon name="chevron-right" /></button>
         </div>
       )}
     </>
