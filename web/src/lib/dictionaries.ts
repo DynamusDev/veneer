@@ -55,7 +55,7 @@ const en: Dict = {
     pyTitle: "Python / FastAPI",
     nodeTitle: "Node / Express",
     pyCode: "from veneer.fastapi import mount\n\nmount(app)   # UI at /app",
-    nodeCode: 'import { veneer } from "veneer"\n\napp.use("/app", veneer({ spec }))',
+    nodeCode: 'import { veneer } from "veneerkit"\n\napp.use("/app", veneer({ spec }))',
     note: "Snippets show the intended API of the pre-release adapters; neither package is published yet.",
   },
   features: {
@@ -179,7 +179,7 @@ const pt: Dict = {
     pyTitle: "Python / FastAPI",
     nodeTitle: "Node / Express",
     pyCode: "from veneer.fastapi import mount\n\nmount(app)   # UI em /app",
-    nodeCode: 'import { veneer } from "veneer"\n\napp.use("/app", veneer({ spec }))',
+    nodeCode: 'import { veneer } from "veneerkit"\n\napp.use("/app", veneer({ spec }))',
     note: "Os trechos mostram a API pretendida dos adaptadores em pré-lançamento; nenhum dos pacotes está publicado ainda.",
   },
   features: {

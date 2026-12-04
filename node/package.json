@@ -1,8 +1,15 @@
 {
-  "name": "veneer",
-  "version": "0.0.1",
-  "private": true,
+  "name": "veneerkit",
+  "version": "0.1.0-alpha.1",
   "description": "Node adapter for Veneer: serves a generated web UI (PWA) for an OpenAPI contract.",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "openapi",
+    "express",
+    "admin",
+    "pwa",
+    "web-ui"
+  ],
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -17,16 +24,23 @@
   },
   "files": [
     "dist",
-    "static"
+    "static",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.txt"
   ],
   "scripts": {
     "build": "rm -rf dist && tsc --noEmit -p tsconfig.json && tsc -p tsconfig.build.json",
     "test": "vitest run",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run build && npm test && npm run smoke"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
   }
 }

@@ -3,11 +3,21 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "veneer"
-version = "0.0.1"
-description = "Reads an OpenAPI contract and builds a resource model for a generated web UI."
+name = "veneerkit"
+version = "0.1.0a1"
+description = "Reads your OpenAPI contract and serves a generated web app (PWA) next to your API. Pre-release."
+readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = []
+keywords = ["openapi", "fastapi", "admin", "pwa", "web-ui"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "License :: Other/Proprietary License",
+  "Framework :: FastAPI",
+  "Programming Language :: Python :: 3",
+]
 
 [project.scripts]
 veneer = "veneer.cli:main"

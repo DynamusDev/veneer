@@ -20,7 +20,7 @@ writeFileSync(join(work, "check.mjs"), `
 import express from "express"
 import { readFileSync } from "node:fs"
 import http from "node:http"
-import { veneer } from "veneer"
+import { veneer } from "veneerkit"
 
 const spec = JSON.parse(readFileSync(${JSON.stringify(join(fixtures, "fastapi_real.json"))}, "utf8"))
 const golden = JSON.parse(readFileSync(${JSON.stringify(join(fixtures, "golden", "fastapi_real.model.json"))}, "utf8"))

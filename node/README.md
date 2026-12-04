@@ -1,8 +1,10 @@
-# veneer (Node adapter) — v0.0.1, pre-release, not published
+# veneerkit (Node adapter) — v0.1.0-alpha.1, pre-release
+
+Install: `npm install veneerkit@alpha` (the package is called `veneerkit` because `veneer` is taken on npm; the `alpha` tag keeps it out of plain `npm install veneerkit`). Proprietary pre-release license: evaluation use only (see `LICENSE`). Third-party notices: `THIRD_PARTY_NOTICES.txt`.
 
 ```js
 import express from "express"
-import { veneer } from "veneer"
+import { veneer } from "veneerkit"
 
 const app = express()
 app.use("/app", veneer({ spec }))   // spec: your OpenAPI 3.x object, or () => spec
@@ -35,4 +37,4 @@ cd ../node && npm run build && npm test && npm run smoke
 ## Not verified
 - Fastify / Koa / Hono (only the Express-style `(req, res, next)` shape is tested), Node 20 at runtime, a real Express app with a real OpenAPI generator, the browser UI against this adapter (same bundle as Python, but not clicked through).
 - `auth` and `allow` on this adapter: covered by the shared conformance tests and, on the packed package, by checks of the served model and of the validation errors; not run in a browser against Express.
-- Not on npm; package name `veneer` is not checked for availability.
+- Not published yet. The name `veneer` is taken on npm (an unrelated 0.0.1 from 2022), so the package is `veneerkit`.

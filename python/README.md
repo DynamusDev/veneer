@@ -1,4 +1,6 @@
-# veneer (Python adapter) — v0.0.1, pre-release
+# veneerkit (Python adapter) — v0.1.0a1, pre-release
+
+Install: `pip install --pre veneerkit`. The distribution is called `veneerkit` because `veneer` is taken on PyPI; you still `import veneer`, and the command is `veneer`. Proprietary pre-release license: evaluation use only (see `LICENSE`). Third-party notices: `veneer/THIRD_PARTY_NOTICES.txt`.
 
 ```python
 from veneer.fastapi import mount
@@ -12,11 +14,11 @@ veneer serve ./openapi.json --api-url http://127.0.0.1:8911    # local file need
 ```
 Serves the UI at `/app/` and proxies every other path to the backend (forwards `Authorization`, `Content-Type`, `Accept`). Standard library only; not meant for production. Check that the port you pick is free: it will happily proxy to whatever answers there.
 
-## Build and install (from this repo, not published anywhere)
+## Build from source (this repo)
 ```bash
 cd ui && nvm use && npm install && npm run build   # writes python/src/veneer/static
 cd ../python && python -m build --wheel            # wheel includes static/ (hatch "artifacts")
-pip install dist/veneer-0.0.1-py3-none-any.whl fastapi uvicorn
+pip install dist/veneerkit-0.1.0a1-py3-none-any.whl fastapi uvicorn
 ```
 `mount()` raises `RuntimeError` if `static/index.html` is missing (e.g. installed from source without building the UI).
 

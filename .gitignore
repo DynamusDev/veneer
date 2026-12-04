@@ -6,3 +6,4 @@ dist/
 __pycache__/
 .venv/
 .e2e-logs/
+.release-venv/
