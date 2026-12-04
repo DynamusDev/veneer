@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks"
 import { ApiError, api, token } from "./api"
-import { buildBody, extractRows, itemUrl, listColumns, rowId, toRaw } from "./lib"
+import { buildBody, extractRows, filterRows, itemUrl, listColumns, paginate, rowId, sortRows, toRaw } from "./lib"
 import type { AppModel, ResourceModel } from "./types"
 
 function useHash() {
@@ -99,6 +99,16 @@ function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
   }
   useEffect(load, [res.name])
   const cols = listColumns(res)
+  const [q, setQ] = useState("")
+  const [sortBy, setSortBy] = useState<string | null>(null)
+  const [dir, setDir] = useState<1 | -1>(1)
+  const [page, setPage] = useState(1)
+  const view = rows ? sortRows(filterRows(rows, cols, q), cols.find((c) => c.name === sortBy) ?? null, dir) : []
+  const pg = paginate(view, page, 20)
+  const toggleSort = (name: string) => {
+    if (sortBy === name) setDir(dir === 1 ? -1 : 1)
+    else { setSortBy(name); setDir(1) }
+  }
 
   async function remove(id: string) {
     if (!res.operations.delete || !confirm(`Delete ${res.name} ${id}?`)) return
@@ -116,11 +126,24 @@ function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
       {op && rows === null && !err && <p class="muted">Loading…</p>}
       {rows && rows.length === 0 && <p class="muted">Nothing here yet.</p>}
       {rows && rows.length > 0 && (
+        <input type="search" class="search" placeholder="Search…" aria-label="Search" value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
+      )}
+      {rows && rows.length > 0 && view.length === 0 && <p class="muted">No matches.</p>}
+      {rows && view.length > 0 && (
         <div class="scroll">
           <table>
-            <thead><tr>{cols.map((c) => <th key={c.name}>{c.name}</th>)}<th /></tr></thead>
+            <thead>
+              <tr>
+                {cols.map((c) => (
+                  <th key={c.name} aria-sort={sortBy === c.name ? (dir === 1 ? "ascending" : "descending") : undefined}>
+                    <button class="th" onClick={() => toggleSort(c.name)}>{c.name}{sortBy === c.name ? (dir === 1 ? " ▲" : " ▼") : ""}</button>
+                  </th>
+                ))}
+                <th />
+              </tr>
+            </thead>
             <tbody>
-              {rows.map((row, i) => {
+              {pg.items.map((row, i) => {
                 const id = rowId(res, row)
                 return (
                   <tr key={id ?? i}>
@@ -134,6 +157,13 @@ function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+      {pg.pages > 1 && (
+        <div class="bar pager">
+          <button class="ghost" disabled={pg.page <= 1} onClick={() => setPage(pg.page - 1)}>Previous</button>
+          <span class="muted">Page {pg.page} of {pg.pages} · {view.length} rows</span>
+          <button class="ghost" disabled={pg.page >= pg.pages} onClick={() => setPage(pg.page + 1)}>Next</button>
         </div>
       )}
     </>

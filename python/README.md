@@ -27,6 +27,7 @@ pip install dist/veneer-0.0.1-py3-none-any.whl fastapi uvicorn
 ## Known issues / not verified
 - **FastAPI 0.165.1 + opentelemetry-api 1.46.0 return 500 on every request** (`TypeError: get_logger() takes 1 positional argument but 3 positional arguments...` inside `fastapi/telemetry`). Not caused by Veneer; pinning `opentelemetry-api<1.46` fixed it in the test venv (1.45.3). Not reported upstream yet.
 - PWA install prompt not tested in a browser; PNG 192/512 icons added (rasterised from the SVG with macOS Quick Look).
-- No offline data, no CLI, no Node adapter, JSON specs only, local `$ref` only.
+- Search, sort and pagination are client-side only (the whole list is fetched; server-side pagination is not used). Verified in a browser with 45 rows.
+- No offline data, no Node adapter, JSON specs only, local `$ref` only.
 - CLI tested only against the demo backend and with unit tests (proxy headers, 502, path traversal).
 - Only one demo backend tested; auth is bearer-token only.

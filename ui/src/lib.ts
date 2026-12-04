@@ -66,3 +66,33 @@ export function toRaw(fields: FieldModel[], row: Record<string, unknown> | null)
   }
   return out
 }
+
+/** Case-insensitive match of `q` against the visible columns. */
+export function filterRows(rows: Record<string, unknown>[], cols: FieldModel[], q: string): Record<string, unknown>[] {
+  const needle = q.trim().toLowerCase()
+  if (!needle) return rows
+  return rows.filter((r) => cols.some((c) => String(r[c.name] ?? "").toLowerCase().includes(needle)))
+}
+
+/** Stable sort; numbers compare numerically, everything else as text. Nulls go last. */
+export function sortRows(rows: Record<string, unknown>[], col: FieldModel | null, dir: 1 | -1): Record<string, unknown>[] {
+  if (!col) return rows
+  const num = col.type === "integer" || col.type === "number"
+  return rows
+    .map((r, i) => [r, i] as const)
+    .sort(([a, ia], [b, ib]) => {
+      const x = a[col.name], y = b[col.name]
+      if (x == null && y == null) return ia - ib
+      if (x == null) return 1
+      if (y == null) return -1
+      const c = num ? Number(x) - Number(y) : String(x).localeCompare(String(y))
+      return c === 0 ? ia - ib : c * dir
+    })
+    .map(([r]) => r)
+}
+
+export function paginate<T>(rows: T[], page: number, size: number): { items: T[]; pages: number; page: number } {
+  const pages = Math.max(1, Math.ceil(rows.length / size))
+  const p = Math.min(Math.max(1, page), pages)
+  return { items: rows.slice((p - 1) * size, p * size), pages, page: p }
+}
