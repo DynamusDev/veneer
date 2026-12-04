@@ -9,10 +9,10 @@ export function Features({ t }: { t: Dict }) {
     <section className="mx-auto max-w-5xl px-6 py-16">
       <h2 className="mb-8 text-3xl font-semibold tracking-tight">{t.features.title}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {t.features.items.map(({ key, title, text }, i) => {
+        {t.features.items.map(({ key, title, text }) => {
           const Icon = icons[key]
           return (
-            <Card key={key} className="animate-rise" style={{ animationDelay: `${i * 80}ms` }}>
+            <Card key={key} className="reveal transition-[box-shadow,background-color] duration-150 hover:bg-muted/40 hover:ring-primary/40">
               <CardHeader>
                 <Icon className="mb-2 size-7 text-primary" aria-hidden="true" />
                 <CardTitle>{title}</CardTitle>

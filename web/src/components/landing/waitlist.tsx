@@ -36,7 +36,7 @@ export function Waitlist({ t }: { t: Dict }) {
   }
 
   return (
-    <section id="waitlist" className="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+    <section id="waitlist" className="reveal mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
       <h2 className="text-3xl font-semibold tracking-tight">{w.title}</h2>
       <p className="mt-3 max-w-xl text-muted-foreground">{w.lead}</p>
       <form onSubmit={onSubmit} className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row">

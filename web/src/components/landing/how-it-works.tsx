@@ -12,7 +12,7 @@ function Code({ title, code }: { title: string; code: string }) {
 export function HowItWorks({ t }: { t: Dict }) {
   const h = t.how
   return (
-    <section className="mx-auto max-w-5xl px-6 py-16">
+    <section className="reveal mx-auto max-w-5xl px-6 py-16">
       <h2 className="mb-2 text-3xl font-semibold tracking-tight">{h.title}</h2>
       <p className="mb-8 max-w-2xl text-muted-foreground">{h.lead}</p>
       <div className="grid gap-4 md:grid-cols-2">

@@ -2,6 +2,9 @@ import { buttonVariants } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import type { Dict } from "@/lib/dictionaries"
 
+const delay = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties
+const type = (n: number, s: number) => ({ "--n": n, "--d": `${s}s` }) as React.CSSProperties
+
 export function Hero({ t }: { t: Dict }) {
   const h = t.hero
   return (
@@ -18,12 +21,12 @@ export function Hero({ t }: { t: Dict }) {
         <div className="mb-3 flex gap-1.5" aria-hidden="true">
           <i className="size-2.5 rounded-full bg-border" /><i className="size-2.5 rounded-full bg-border" /><i className="size-2.5 rounded-full bg-border" />
         </div>
-        <div className="text-muted-foreground">{h.termComment}</div>
-        <div><span className="text-primary">$</span> veneer serve ./openapi.json \</div>
-        <div className="pl-4">--api-url http://localhost:8000</div>
-        <div className="text-muted-foreground">read 1 resource(s), 0 unsupported endpoint(s)</div>
-        <div className="text-muted-foreground">UI: http://127.0.0.1:8800/app/</div>
-        <div><span className="text-primary">$</span> <span className="animate-blink inline-block h-4 w-2 translate-y-0.5 bg-primary" /></div>
+        <div className="line-in text-muted-foreground" style={delay(0.2)}>{h.termComment}</div>
+        <div><span className="text-primary">$</span> <span className="type" style={type(29, 0.6)}>veneer serve ./openapi.json \</span></div>
+        <div className="pl-4"><span className="type" style={type(31, 1.9)}>--api-url http://localhost:8000</span></div>
+        <div className="line-in text-muted-foreground" style={delay(3.3)}>read 1 resource(s), 0 unsupported endpoint(s)</div>
+        <div className="line-in text-muted-foreground" style={delay(3.6)}>UI: http://127.0.0.1:8800/app/</div>
+        <div className="line-in" style={delay(3.9)}><span className="text-primary">$</span> <span className="animate-blink inline-block h-4 w-2 translate-y-0.5 bg-primary" /></div>
       </div>
     </section>
   )
