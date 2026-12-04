@@ -107,7 +107,8 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/health",
@@ -123,7 +124,8 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/items/{item_id}/comments",
@@ -142,7 +144,8 @@
    "parent": {
     "name": "items",
     "param": "item_id"
-   }
+   },
+   "search": null
   }
  ],
  "title": "Items API",

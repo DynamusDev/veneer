@@ -42,7 +42,8 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/users",
@@ -173,7 +174,8 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/teams",
@@ -193,7 +195,8 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/loners",
@@ -209,7 +212,8 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/pages",
@@ -232,7 +236,10 @@
     "sizeParam": "per_page",
     "style": "page"
    },
-   "parent": null
+   "parent": null,
+   "search": {
+    "param": "q"
+   }
   },
   {
    "collectionPath": "/offsets",
@@ -255,7 +262,8 @@
     "sizeParam": "limit",
     "style": "offset"
    },
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/halfpaged",
@@ -271,7 +279,8 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
   },
   {
    "collectionPath": "/header-limit",
@@ -287,7 +296,80 @@
     }
    },
    "pagination": null,
-   "parent": null
+   "parent": null,
+   "search": null
+  },
+  {
+   "collectionPath": "/searchy",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "searchy",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/searchy"
+    }
+   },
+   "pagination": null,
+   "parent": null,
+   "search": {
+    "param": "search"
+   }
+  },
+  {
+   "collectionPath": "/numq",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "numq",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/numq"
+    }
+   },
+   "pagination": null,
+   "parent": null,
+   "search": null
+  },
+  {
+   "collectionPath": "/headerq",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "headerq",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/headerq"
+    }
+   },
+   "pagination": null,
+   "parent": null,
+   "search": null
+  },
+  {
+   "collectionPath": "/both",
+   "fields": [],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "both",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/both"
+    }
+   },
+   "pagination": null,
+   "parent": null,
+   "search": {
+    "param": "search"
+   }
   },
   {
    "collectionPath": "/teams/{team_id}/members",
@@ -425,7 +507,8 @@
    "parent": {
     "name": "teams",
     "param": "team_id"
-   }
+   },
+   "search": null
   }
  ],
  "title": "Edge cases",

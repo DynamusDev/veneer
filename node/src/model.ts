@@ -20,6 +20,7 @@ export interface ResourceModel {
   name: string
   parent: { name: string; param: string } | null
   pagination: Pagination | null
+  search: SearchModel | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null
@@ -34,6 +35,9 @@ export interface Pagination {
   base: number
   defaultSize: number | null
   maxSize: number | null
+}
+export interface SearchModel {
+  param: string
 }
 export interface AppModel {
   title: string
@@ -86,6 +90,7 @@ interface Res {
   name: string
   parent: { name: string; param: string } | null
   pagination: Pagination | null
+  search: SearchModel | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null
@@ -113,7 +118,7 @@ export function detectResources(spec: J, title = ""): AppModel {
     let res = byCol.get(path)
     if (!res) {
       const last = path.replace(/^\/+|\/+$/g, "").split("/").at(-1)
-      res = { name: last || "root", parent: null, pagination: null, collectionPath: path, itemPath: null, idParam: null, operations: {}, fields: [], formFields: [] }
+      res = { name: last || "root", parent: null, pagination: null, search: null, collectionPath: path, itemPath: null, idParam: null, operations: {}, fields: [], formFields: [] }
       byCol.set(path, res)
     }
     if ("get" in item) res.operations.list = { method: "get", path }
@@ -152,7 +157,7 @@ export function detectResources(spec: J, title = ""): AppModel {
       continue
     }
     const res: Res = {
-      name: m[3].replace(/^\/+|\/+$/g, ""), parent: { name: parent.name, param: m[2] }, pagination: null, collectionPath: path,
+      name: m[3].replace(/^\/+|\/+$/g, ""), parent: { name: parent.name, param: m[2] }, pagination: null, search: null, collectionPath: path,
       itemPath: null, idParam: null, operations: {}, fields: [], formFields: [],
     }
     if ("get" in item) res.operations.list = { method: "get", path }
@@ -185,6 +190,7 @@ export function detectResources(spec: J, title = ""): AppModel {
     res.fields = fieldsFor(res, paths)
     res.formFields = formFieldsFor(res, paths)
     res.pagination = paginationFor(res, paths)
+    res.search = searchFor(res, paths)
     resources.push(res)
   }
   return { title, resources, unsupported }
@@ -250,6 +256,24 @@ function paginationFor(res: Res, paths: Record<string, J>): Pagination | null {
     base = min === 0 || min === 1 ? min : 1
   }
   return { style, sizeParam: size, cursorParam: cursor as string, base, defaultSize: num(params[size], "default"), maxSize: num(params[size], "maximum") }
+}
+
+const SEARCH_NAMES = ["q", "search", "query"]
+
+/** string, or an Optional string as FastAPI emits it (anyOf / oneOf with a string branch). */
+function isStringy(schema: J): boolean {
+  if (schema.type === "string") return true
+  return ["anyOf", "oneOf"].some((k) => (schema[k] ?? []).some((o: unknown) => isObj(o) && o.type === "string"))
+}
+
+/** Port of _search_for in python/src/veneer/resources.py. */
+function searchFor(res: Res, paths: Record<string, J>): SearchModel | null {
+  if (!("list" in res.operations)) return null
+  const op: J = paths[res.collectionPath].get ?? {}
+  const params: Record<string, J> = {}
+  for (const p of op.parameters ?? []) if (isObj(p) && p.in === "query" && "name" in p) params[p.name] = p
+  const name = SEARCH_NAMES.find((n) => n in params && isStringy(params[n].schema ?? {}))
+  return name ? { param: name } : null
 }
 
 function formFieldsFor(res: Res, paths: Record<string, J>): FieldModel[] {

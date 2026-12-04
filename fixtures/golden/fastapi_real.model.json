@@ -120,7 +120,10 @@
     "sizeParam": "limit",
     "style": "offset"
    },
-   "parent": null
+   "parent": null,
+   "search": {
+    "param": "q"
+   }
   },
   {
    "collectionPath": "/items/{item_id}/comments",
@@ -202,7 +205,8 @@
    "parent": {
     "name": "items",
     "param": "item_id"
-   }
+   },
+   "search": null
   }
  ],
  "title": "Demo API",

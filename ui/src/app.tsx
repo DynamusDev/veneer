@@ -1,6 +1,6 @@
-import { useEffect, useState } from "preact/hooks"
+import { useEffect, useRef, useState } from "preact/hooks"
 import { ApiError, api, token } from "./api"
-import { buildBody, collectionUrl, extractRows, extractTotal, pageQuery, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
+import { buildBody, collectionUrl, extractRows, extractTotal, listUrl, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
 import type { AppModel, ResourceModel } from "./types"
 
 function useHash() {
@@ -98,11 +98,21 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
   const size = pagination ? pageSize(pagination) : 0
   const [pageIndex, setPageIndex] = useState(0) // server-side pagination only
   const [total, setTotal] = useState<number | null>(null)
+  const [q, setQ] = useState("") // what the user typed
+  const [applied, setApplied] = useState("") // debounced value sent to an API that searches server-side
+  const seq = useRef(0)
+  const serverSearch = !!res.search
+  useEffect(() => {
+    if (!serverSearch) return
+    const t = setTimeout(() => { setApplied(q); setPageIndex(0) }, 300)
+    return () => clearTimeout(t)
+  }, [q])
   const load = () => {
     if (!op) return
-    const url = collectionUrl(res, parentId) + (pagination ? `?${pageQuery(pagination, pageIndex, size)}` : "")
-    api(op.method.toUpperCase(), url)
+    const mine = ++seq.current
+    api(op.method.toUpperCase(), listUrl(res, parentId, { pageIndex, size, search: applied }))
       .then((d) => {
+        if (mine !== seq.current) return // a newer request superseded this one
         const r = extractRows(d)
         setRows(r)
         setTotal(extractTotal(d))
@@ -110,13 +120,12 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
       })
       .catch((e) => setErr(fail(e)))
   }
-  useEffect(load, [res.name, parentId, pageIndex])
+  useEffect(load, [res.name, parentId, pageIndex, applied])
   const cols = listColumns(res)
-  const [q, setQ] = useState("")
   const [sortBy, setSortBy] = useState<string | null>(null)
   const [dir, setDir] = useState<1 | -1>(1)
   const [page, setPage] = useState(1)
-  const view = rows ? sortRows(filterRows(rows, cols, q), cols.find((c) => c.name === sortBy) ?? null, dir) : []
+  const view = rows ? sortRows(serverSearch ? rows : filterRows(rows, cols, q), cols.find((c) => c.name === sortBy) ?? null, dir) : []
   const pg = pagination
     ? {
         items: view,
@@ -145,9 +154,9 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
       {err && <p class="err" role="alert">{err}</p>}
       {!op && <p class="muted">This resource has no list endpoint.</p>}
       {op && rows === null && !err && <p class="muted">Loading…</p>}
-      {rows && rows.length === 0 && <p class="muted">Nothing here yet.</p>}
-      {rows && rows.length > 0 && (
-        <input type="search" class="search" placeholder={pagination ? "Search this page…" : "Search…"} aria-label="Search" value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
+      {rows && rows.length === 0 && <p class="muted">{q.trim() ? "No matches." : "Nothing here yet."}</p>}
+      {rows && (rows.length > 0 || q !== "" || applied !== "") && (
+        <input type="search" class="search" placeholder={serverSearch || !pagination ? "Search…" : "Search this page…"} aria-label="Search" value={q} onInput={(e) => { setQ(e.currentTarget.value); setPage(1) }} />
       )}
       {rows && rows.length > 0 && view.length === 0 && <p class="muted">No matches.</p>}
       {rows && view.length > 0 && (
@@ -181,7 +190,7 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
           </table>
         </div>
       )}
-      {pagination && rows && rows.length > 0 && <p class="muted">Search and sorting apply to the loaded page only.</p>}
+      {pagination && rows && rows.length > 0 && <p class="muted">{serverSearch ? "Search is done by the API; sorting applies to the loaded page only." : "Search and sorting apply to the loaded page only."}</p>}
       {(pg.pages > 1 || pg.page > 1) && (
         <div class="bar pager">
           <button class="ghost" disabled={pg.page <= 1} onClick={() => goto(pg.page - 1)}>Previous</button>

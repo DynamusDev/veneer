@@ -35,8 +35,8 @@ DB: dict[int, Item] = {1: Item(id=1, name="First item", price=9.5, live=True)}
 
 
 @app.get("/items", response_model=ItemPage, dependencies=[Depends(auth)])
-def list_items(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
-    items = list(DB.values())
+def list_items(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0), q: Optional[str] = None):
+    items = [i for i in DB.values() if not q or q.lower() in i.name.lower() or q.lower() in (i.note or "").lower()]
     return ItemPage(total=len(items), items=items[offset : offset + limit])
 
 

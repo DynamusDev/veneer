@@ -145,3 +145,18 @@ def test_pagination_styles_and_negatives():
     assert by["halfpaged"].pagination is None       # page without a size parameter
     assert by["header-limit"].pagination is None    # limit in a header is not a query parameter
     assert by["tags"].pagination is None
+
+
+def test_search_param_detected_with_priority_and_negatives():
+    by = {r.name: r for r in _edge().resources}
+    assert by["pages"].search == {"param": "q"}
+    assert by["searchy"].search == {"param": "search"}   # Optional[str] -> anyOf [string, null]
+    assert by["both"].search == {"param": "search"}      # priority q > search > query
+    assert by["numq"].search is None                      # not a string
+    assert by["headerq"].search is None                   # not a query parameter
+    assert by["tags"].search is None
+
+
+def test_search_on_real_fastapi_output():
+    r = {x.name: x for x in detect_resources(load_spec(FIX / "fastapi_real.json")).resources}
+    assert r["items"].search == {"param": "q"} and r["comments"].search is None

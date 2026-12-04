@@ -158,3 +158,16 @@ export function extractTotal(data: unknown): number | null {
   for (const k of TOTAL_KEYS) if (typeof o[k] === "number" && Number.isFinite(o[k])) return o[k] as number
   return null
 }
+
+/** URL of the list request: collection path + page window + server-side search, when the API declares them. */
+export function listUrl(
+  r: ResourceModel,
+  parentId: string | null | undefined,
+  o: { pageIndex: number; size: number; search: string },
+): string {
+  const parts: string[] = []
+  if (r.pagination) parts.push(pageQuery(r.pagination, o.pageIndex, o.size))
+  const q = o.search.trim()
+  if (r.search && q) parts.push(`${encodeURIComponent(r.search.param)}=${encodeURIComponent(q)}`)
+  return collectionUrl(r, parentId) + (parts.length ? `?${parts.join("&")}` : "")
+}

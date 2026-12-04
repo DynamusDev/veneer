@@ -40,6 +40,7 @@ class Resource:
     form_fields: list[Field] = field(default_factory=list)  # write model (create / update body)
     parent: dict | None = None  # {"name": parent resource, "param": path parameter holding the parent id}
     pagination: dict | None = None  # see _pagination_for
+    search: dict | None = None  # {"param": name of a string query parameter used for free-text search}
 
 
 @dataclass
@@ -59,6 +60,7 @@ class Resources:
                     "idParam": r.id_param,
                     "parent": r.parent,
                     "pagination": r.pagination,
+                    "search": r.search,
                     "operations": {k: {"method": o.method, "path": o.path} for k, o in r.operations.items()},
                     "fields": [_field_dict(f) for f in r.fields],
                     "formFields": [_field_dict(f) for f in r.form_fields],
@@ -149,6 +151,7 @@ def detect_resources(spec: dict) -> Resources:
         res.fields = _fields_for(res, paths)
         res.form_fields = _form_fields_for(res, paths)
         res.pagination = _pagination_for(res, paths)
+        res.search = _search_for(res, paths)
         out.resources.append(res)
     return out
 
@@ -231,6 +234,29 @@ def _pagination_for(res: Resource, paths: dict) -> dict | None:
         base = base if base in (0, 1) else 1
     return {"style": style, "sizeParam": size, "cursorParam": cursor, "base": base,
             "defaultSize": num(params[size], "default"), "maxSize": num(params[size], "maximum")}
+
+
+_SEARCH_NAMES = ("q", "search", "query")
+
+
+def _is_stringy(schema: dict) -> bool:
+    """string, or an Optional string as FastAPI emits it (anyOf / oneOf with a string branch)."""
+    if schema.get("type") == "string":
+        return True
+    return any(isinstance(o, dict) and o.get("type") == "string"
+               for key in ("anyOf", "oneOf") for o in schema.get(key, []))
+
+
+def _search_for(res: Resource, paths: dict) -> dict | None:
+    """A free-text search parameter on the list operation: ``q``, ``search`` or ``query`` (string, in the query)."""
+    if "list" not in res.operations:
+        return None
+    op = paths[res.collection_path].get("get", {})
+    params = {p["name"]: p for p in op.get("parameters", []) if isinstance(p, dict) and p.get("in") == "query" and "name" in p}
+    for name in _SEARCH_NAMES:
+        if name in params and _is_stringy(params[name].get("schema") or {}):
+            return {"param": name}
+    return None
 
 
 def _form_fields_for(res: Resource, paths: dict) -> list[Field]:

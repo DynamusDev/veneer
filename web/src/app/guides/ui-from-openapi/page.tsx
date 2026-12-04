@@ -154,7 +154,7 @@ app.use("/app", veneer({ spec }))`}</code></pre>
             <li>Pre-release: not published to PyPI or npm.</li>
             <li>CRUD screens only. Nesting is supported one level deep; deeper routes are reported, not rendered.</li>
             <li>JSON request bodies only; no file uploads. Bearer-token login only.</li>
-            <li>Pagination follows your API when it declares <code>limit</code> with <code>offset</code> or <code>skip</code>, or <code>page</code> with a size parameter; otherwise the whole list is fetched. Search and sorting only cover the page already loaded.</li>
+            <li>Pagination follows your API when it declares <code>limit</code> with <code>offset</code> or <code>skip</code>, or <code>page</code> with a size parameter; otherwise the whole list is fetched. If the endpoint also has a <code>q</code>, <code>search</code> or <code>query</code> string parameter, search is sent to the API and works across pages; sorting only covers the loaded page.</li>
             <li>Tested most with FastAPI; the Node adapter passes its tests against shared fixtures but has less real-world use.</li>
           </ul>
 

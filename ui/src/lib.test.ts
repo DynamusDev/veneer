@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildBody, collectionUrl, extractTotal, pageQuery, pageSize, extractRows, fillPath, filterRows, itemUrl, paginate, parseRoute, resourceHref, sortRows, toRaw } from "./lib"
+import { buildBody, collectionUrl, listUrl, extractTotal, pageQuery, pageSize, extractRows, fillPath, filterRows, itemUrl, paginate, parseRoute, resourceHref, sortRows, toRaw } from "./lib"
 import type { FieldModel, ResourceModel } from "./types"
 
 const f = (o: Partial<FieldModel> & { name: string }): FieldModel => ({
@@ -73,7 +73,7 @@ describe("list helpers", () => {
 })
 
 describe("nested routes", () => {
-  const base = { fields: [], formFields: [], operations: {}, pagination: null }
+  const base = { fields: [], formFields: [], operations: {}, pagination: null, search: null }
   const items = { ...base, name: "items", parent: null, collectionPath: "/items", itemPath: "/items/{item_id}", idParam: "item_id" } as ResourceModel
   const comments = { ...base, name: "comments", parent: { name: "items", param: "item_id" }, collectionPath: "/items/{item_id}/comments", itemPath: "/items/{item_id}/comments/{comment_id}", idParam: "comment_id" } as ResourceModel
   const topComments = { ...base, name: "comments", parent: null, collectionPath: "/comments", itemPath: "/comments/{id}", idParam: "id" } as ResourceModel
@@ -125,5 +125,22 @@ describe("server-side pagination helpers", () => {
     expect(extractTotal({ total: "45" })).toBeNull()
     expect(extractTotal([1, 2])).toBeNull()
     expect(extractTotal(null)).toBeNull()
+  })
+})
+
+describe("listUrl", () => {
+  const pg = { style: "offset", sizeParam: "limit", cursorParam: "offset", base: 0, defaultSize: 20, maxSize: null } as const
+  const r = (o: Partial<ResourceModel>) => ({ name: "items", parent: null, pagination: null, search: null, collectionPath: "/items", itemPath: null, idParam: null, operations: {}, fields: [], formFields: [], ...o }) as ResourceModel
+  it("is the plain collection path when the API declares neither", () => {
+    expect(listUrl(r({}), null, { pageIndex: 3, size: 20, search: "x" })).toBe("/items")
+  })
+  it("adds the page window and the encoded search term", () => {
+    expect(listUrl(r({ pagination: pg, search: { param: "q" } }), null, { pageIndex: 1, size: 20, search: " a&b c " })).toBe("/items?limit=20&offset=20&q=a%26b%20c")
+    expect(listUrl(r({ search: { param: "search" } }), null, { pageIndex: 0, size: 0, search: "milk" })).toBe("/items?search=milk")
+  })
+  it("omits an empty search and works for nested resources", () => {
+    expect(listUrl(r({ pagination: pg, search: { param: "q" } }), null, { pageIndex: 0, size: 20, search: "  " })).toBe("/items?limit=20&offset=0")
+    const child = r({ name: "comments", parent: { name: "items", param: "item_id" }, collectionPath: "/items/{item_id}/comments", search: { param: "q" } })
+    expect(listUrl(child, "7", { pageIndex: 0, size: 0, search: "x" })).toBe("/items/7/comments?q=x")
   })
 })

@@ -21,6 +21,8 @@ export interface ResourceModel {
   parent: { name: string; param: string } | null
   /** Server-side pagination detected from the list operation (query parameters). */
   pagination: Pagination | null
+  /** Free-text search done by the API (query parameter), when it declares one. */
+  search: { param: string } | null
   collectionPath: string
   itemPath: string | null
   idParam: string | null
