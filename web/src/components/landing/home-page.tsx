@@ -20,7 +20,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <Nav t={t} locale={locale} />
       </header>
       <main>
-        <Hero t={t} />
+        <Hero t={t} locale={locale} />
         <Screenshot t={t} />
         <HowItWorks t={t} />
         <Features t={t} />
@@ -30,6 +30,8 @@ export function HomePage({ locale }: { locale: Locale }) {
       <footer className="mx-auto max-w-5xl border-t px-6 py-8 text-sm text-muted-foreground">
         <nav aria-label={t.footer.guidesAria} className="mb-3">
           <Link href={paths.guide[locale]} className="underline underline-offset-4 hover:text-foreground">{t.footer.guideLink}</Link>
+          <br />
+          <Link href={paths.playground[locale]} className="mt-1 inline-block underline underline-offset-4 hover:text-foreground">{t.footer.playgroundLink}</Link>
         </nav>
         {t.footer.copyright}
       </footer>

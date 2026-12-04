@@ -7,6 +7,7 @@ export const OG_LOCALE: Record<Locale, string> = { en: "en_US", pt: "pt_BR" }
 export const paths = {
   home: { en: "/", pt: "/pt" },
   guide: { en: "/guides/ui-from-openapi", pt: "/pt/guides/ui-from-openapi" },
+  playground: { en: "/playground", pt: "/pt/playground" },
 } as const
 export type PageKey = keyof typeof paths
 

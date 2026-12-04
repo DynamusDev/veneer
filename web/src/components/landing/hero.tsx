@@ -1,11 +1,13 @@
 import { buttonVariants } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 import type { Dict } from "@/lib/dictionaries"
+import { paths, type Locale } from "@/lib/i18n"
 
 const delay = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties
 const type = (n: number, s: number) => ({ "--n": n, "--d": `${s}s` }) as React.CSSProperties
 
-export function Hero({ t }: { t: Dict }) {
+export function Hero({ t, locale }: { t: Dict; locale: Locale }) {
   const h = t.hero
   return (
     <section className="mx-auto grid max-w-5xl items-center gap-10 px-6 pt-10 pb-20 md:grid-cols-[1.1fr_1fr]">
@@ -15,7 +17,10 @@ export function Hero({ t }: { t: Dict }) {
           {h.h1a}<span className="text-primary">{h.h1b}</span>
         </h1>
         <p className="mt-5 max-w-xl text-lg text-muted-foreground">{h.lead}</p>
-        <a href="#waitlist" className={buttonVariants({ size: "lg", className: "mt-8 h-11 px-5 text-base" })}>{h.cta}</a>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#waitlist" className={buttonVariants({ size: "lg", className: "h-11 px-5 text-base" })}>{h.cta}</a>
+          <Link href={paths.playground[locale]} className={buttonVariants({ variant: "outline", size: "lg", className: "h-11 px-5 text-base" })}>{h.try}</Link>
+        </div>
       </div>
       <div className="animate-rise rounded-2xl border bg-card p-5 font-mono text-sm leading-7 shadow-2xl shadow-black/40 [animation-delay:150ms]" aria-label={h.termAria}>
         <div className="mb-3 flex gap-1.5" aria-hidden="true">

@@ -1,8 +1,8 @@
-import { LayoutList, Smartphone, Lock, Terminal, Search, Layers, type LucideIcon } from "lucide-react"
+import { LayoutList, Smartphone, Lock, Terminal, Search, Layers, Palette, ShieldCheck, Info, type LucideIcon } from "lucide-react"
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import type { Dict } from "@/lib/dictionaries"
 
-const icons: Record<string, LucideIcon> = { layout: LayoutList, phone: Smartphone, lock: Lock, search: Search, layers: Layers, terminal: Terminal }
+const icons: Record<string, LucideIcon> = { layout: LayoutList, phone: Smartphone, lock: Lock, search: Search, layers: Layers, terminal: Terminal, palette: Palette, shield: ShieldCheck, info: Info }
 
 export function Features({ t }: { t: Dict }) {
   return (

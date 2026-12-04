@@ -12,6 +12,9 @@ echo "== python: tests (incl. golden conformance)"
 echo "== node: build + tests (incl. golden conformance) + packed-package smoke test"
 (cd "$root/node" && npm ci && npm run build && npm test && npm run smoke)
 
+echo "== web: the detector copy used by the playground is in sync with node/"
+node "$root/scripts/sync-model.mjs" --check
+
 echo "== web: lint + build"
 (cd "$root/web" && npm ci && npm run lint && DATABASE_URL= npm run build)
 
