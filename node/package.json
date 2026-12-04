@@ -1,0 +1,32 @@
+{
+  "name": "veneer",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Node adapter for Veneer: serves a generated web UI (PWA) for an OpenAPI contract.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "static"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc --noEmit -p tsconfig.json && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

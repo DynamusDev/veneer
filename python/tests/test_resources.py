@@ -90,3 +90,12 @@ def test_form_fields_come_from_request_body():
     r = detect_resources(load_spec(FIX / "fastapi_real.json")).resources[0]
     assert {f.name for f in r.form_fields} == {"name", "note", "price", "live"}  # no id
     assert next(f for f in r.form_fields if f.name == "name").required
+
+
+@pytest.mark.parametrize("name", ["fastapi_items", "fastapi_real", "edge_30"])
+def test_matches_golden_model(name):
+    import json
+    spec = load_spec(FIX / f"{name}.json")
+    got = detect_resources(spec).to_dict(title=spec.get("info", {}).get("title", ""))
+    want = json.loads((FIX / "golden" / f"{name}.model.json").read_text())
+    assert got == want  # regenerate with scripts/gen_golden.py only for intended changes

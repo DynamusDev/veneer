@@ -1,0 +1,183 @@
+{
+ "resources": [
+  {
+   "collectionPath": "/tags/",
+   "fields": [
+    {
+     "enum": null,
+     "format": null,
+     "name": "label",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "meta",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "object"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "tags",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "array"
+    }
+   ],
+   "formFields": [],
+   "idParam": null,
+   "itemPath": null,
+   "name": "tags",
+   "operations": {
+    "list": {
+     "method": "get",
+     "path": "/tags/"
+    }
+   }
+  },
+  {
+   "collectionPath": "/users",
+   "fields": [
+    {
+     "enum": null,
+     "format": null,
+     "name": "id",
+     "nullable": false,
+     "readOnly": true,
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "enum": null,
+     "format": "email",
+     "name": "email",
+     "nullable": false,
+     "readOnly": false,
+     "required": true,
+     "type": "string"
+    },
+    {
+     "enum": [
+      "admin",
+      "member"
+     ],
+     "format": null,
+     "name": "role",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "either",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "mixed",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "plain",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    }
+   ],
+   "formFields": [
+    {
+     "enum": null,
+     "format": "email",
+     "name": "email",
+     "nullable": false,
+     "readOnly": false,
+     "required": true,
+     "type": "string"
+    },
+    {
+     "enum": [
+      "admin",
+      "member"
+     ],
+     "format": null,
+     "name": "role",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "string"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "either",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "mixed",
+     "nullable": true,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    },
+    {
+     "enum": null,
+     "format": null,
+     "name": "plain",
+     "nullable": false,
+     "readOnly": false,
+     "required": false,
+     "type": "unknown"
+    }
+   ],
+   "idParam": "uid",
+   "itemPath": "/users/{uid}",
+   "name": "users",
+   "operations": {
+    "create": {
+     "method": "post",
+     "path": "/users"
+    },
+    "list": {
+     "method": "get",
+     "path": "/users"
+    },
+    "update": {
+     "method": "put",
+     "path": "/users/{uid}"
+    }
+   }
+  }
+ ],
+ "title": "Edge cases",
+ "unsupported": [
+  "OPTIONS /users: method not mapped to a screen",
+  "GET /a/{x}/b/{y}: nested or unrecognised path shape",
+  "TRACE /users/{uid}: method not mapped to a screen",
+  "GET /orphans/{oid}: item path without a collection path",
+  "DELETE /orphans/{oid}: item path without a collection path"
+ ]
+}
