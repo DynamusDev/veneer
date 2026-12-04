@@ -1,9 +1,9 @@
 // App-shell cache only. API calls and the resource model always go to the network.
-const CACHE = "veneer-shell-v1"
+const CACHE = "veneer-shell-v2"
 const scope = self.registration.scope
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([scope, scope + "manifest.webmanifest", scope + "icon.svg"])))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([scope, scope + "manifest.webmanifest", scope + "icon.svg", scope + "icon-192.png"])))
   self.skipWaiting()
 })
 
