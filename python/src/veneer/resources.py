@@ -1,0 +1,168 @@
+"""Turn a resolved OpenAPI document into a resource model (the UI's input)."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+_ITEM = re.compile(r"^(?P<col>/[^{}]+?)/\{(?P<param>[^{}]+)\}$")
+_METHODS = ("get", "post", "put", "patch", "delete", "head", "options", "trace")
+
+
+@dataclass
+class Field:
+    name: str
+    type: str  # string | integer | number | boolean | object | array | unknown
+    required: bool = False
+    nullable: bool = False
+    read_only: bool = False
+    format: str | None = None
+    enum: list | None = None
+
+
+@dataclass
+class Operation:
+    method: str
+    path: str
+
+
+@dataclass
+class Resource:
+    name: str
+    collection_path: str
+    item_path: str | None = None
+    id_param: str | None = None
+    operations: dict[str, Operation] = field(default_factory=dict)  # list/create/detail/update/delete
+    fields: list[Field] = field(default_factory=list)
+
+
+@dataclass
+class Resources:
+    resources: list[Resource] = field(default_factory=list)
+    unsupported: list[str] = field(default_factory=list)  # "METHOD /path: reason"
+
+
+def detect_resources(spec: dict) -> Resources:
+    out = Resources()
+    paths: dict[str, dict] = spec.get("paths", {})
+    by_col: dict[str, Resource] = {}
+
+    for path, item in paths.items():
+        if _ITEM.match(path):
+            continue
+        if "{" in path:
+            _note_all(out, path, item, "nested or unrecognised path shape")
+            continue
+        res = by_col.setdefault(path, Resource(name=path.strip("/").split("/")[-1] or "root", collection_path=path))
+        if "get" in item:
+            res.operations["list"] = Operation("get", path)
+        if "post" in item:
+            res.operations["create"] = Operation("post", path)
+        _note_other(out, path, item, {"get", "post"})
+
+    for path, item in paths.items():
+        m = _ITEM.match(path)
+        if not m:
+            continue
+        res = by_col.get(m["col"])
+        if res is None:
+            _note_all(out, path, item, "item path without a collection path")
+            continue
+        if "{" in m["col"]:
+            _note_all(out, path, item, "nested or unrecognised path shape")
+            continue
+        res.item_path, res.id_param = path, m["param"]
+        for method, op in (("get", "detail"), ("put", "update"), ("patch", "update"), ("delete", "delete")):
+            if method in item and op not in res.operations:
+                res.operations[op] = Operation(method, path)
+        _note_other(out, path, item, {"get", "put", "patch", "delete"})
+
+    for res in by_col.values():
+        if not res.operations:
+            continue
+        res.fields = _fields_for(res, paths)
+        out.resources.append(res)
+    return out
+
+
+def _note_all(out: Resources, path: str, item: dict, reason: str) -> None:
+    for m in _METHODS:
+        if m in item:
+            out.unsupported.append(f"{m.upper()} {path}: {reason}")
+
+
+def _note_other(out: Resources, path: str, item: dict, handled: set[str]) -> None:
+    for m in _METHODS:
+        if m in item and m not in handled:
+            out.unsupported.append(f"{m.upper()} {path}: method not mapped to a screen")
+
+
+def _json_schema(op: dict, where: str) -> dict | None:
+    if where == "request":
+        content = (op.get("requestBody") or {}).get("content", {})
+    else:
+        responses = op.get("responses", {})
+        ok = next((responses[c] for c in ("200", "201", "default") if c in responses), {})
+        content = ok.get("content", {})
+    return (content.get("application/json") or {}).get("schema")
+
+
+def _item_schema(schema: dict | None) -> dict | None:
+    """From a list response, get the schema of one element (plain array or wrapped)."""
+    if not schema:
+        return None
+    if schema.get("type") == "array":
+        return schema.get("items")
+    for prop in (schema.get("properties") or {}).values():
+        if isinstance(prop, dict) and prop.get("type") == "array":
+            return prop.get("items")
+    return None
+
+
+def _fields_for(res: Resource, paths: dict) -> list[Field]:
+    candidates: list[dict | None] = []
+    if "detail" in res.operations:
+        candidates.append(_json_schema(paths[res.item_path]["get"], "response"))
+    if "list" in res.operations:
+        candidates.append(_item_schema(_json_schema(paths[res.collection_path]["get"], "response")))
+    if "create" in res.operations:
+        candidates.append(_json_schema(paths[res.collection_path]["post"], "request"))
+    for schema in candidates:
+        if schema and schema.get("properties"):
+            return _schema_fields(schema)
+    return []
+
+
+def _schema_fields(schema: dict) -> list[Field]:
+    required = set(schema.get("required", []))
+    return [_field(name, s if isinstance(s, dict) else {}, name in required)
+            for name, s in schema.get("properties", {}).items()]
+
+
+def _field(name: str, s: dict, required: bool) -> Field:
+    nullable = bool(s.get("nullable"))
+    t: Any = s.get("type")
+    for key in ("anyOf", "oneOf"):  # FastAPI / OpenAPI 3.1 optional fields
+        if key in s:
+            kinds = [o for o in s[key] if isinstance(o, dict)]
+            non_null = [o for o in kinds if o.get("type") != "null"]
+            nullable = nullable or len(non_null) != len(kinds)
+            if len(non_null) == 1:
+                s = {**non_null[0], **{k: v for k, v in s.items() if k not in ("anyOf", "oneOf")}}
+                t = s.get("type")
+            else:
+                t = None
+            break
+    if isinstance(t, list):  # 3.1: ["string", "null"]
+        nullable = nullable or "null" in t
+        rest = [x for x in t if x != "null"]
+        t = rest[0] if len(rest) == 1 else None
+    return Field(
+        name=name,
+        type=t if isinstance(t, str) else "unknown",
+        required=required,
+        nullable=nullable,
+        read_only=bool(s.get("readOnly")),
+        format=s.get("format"),
+        enum=s.get("enum"),
+    )

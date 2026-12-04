@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "veneer"
+version = "0.0.1"
+description = "Reads an OpenAPI contract and builds a resource model for a generated web UI."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/veneer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
