@@ -21,7 +21,7 @@ class Backend(BaseHTTPRequestHandler):
         pass
 
     def do_POST(self):
-        Backend.seen = {"auth": self.headers.get("Authorization"), "body": self.rfile.read(int(self.headers["Content-Length"])).decode()}
+        Backend.seen = {"auth": self.headers.get("Authorization"), "action": self.headers.get("X-Veneer-Action"), "body": self.rfile.read(int(self.headers["Content-Length"])).decode()}
         out = b'{"id": 7}'
         self.send_response(201)
         self.send_header("Content-Type", "application/json")
@@ -74,7 +74,7 @@ def test_proxies_with_auth_header_and_status(servers):
                                  headers={"Authorization": "Bearer t", "Content-Type": "application/json"})
     with urllib.request.urlopen(req) as r:
         assert r.status == 201 and json.loads(r.read()) == {"id": 7}
-    assert Backend.seen == {"auth": "Bearer t", "body": '{"name":"x"}'}
+    assert Backend.seen == {"auth": "Bearer t", "action": None, "body": '{"name":"x"}'}
     assert get(ui + "/missing")[0] == 404  # backend 404 passes through
 
 
@@ -127,3 +127,53 @@ def test_unthemed_app_still_serves_the_generic_static_manifest(servers):
 def test_cli_rejects_a_bad_theme_before_serving(flag, value, capsys):
     assert main(["serve", str(FIX / "fastapi_real.json"), "--api-url", "http://127.0.0.1:9", flag, value]) == 1
     assert "theme" in capsys.readouterr().err
+
+
+def test_proxy_forwards_the_audit_header_so_the_backend_can_tell_ui_edits_apart(servers):
+    ui_url, _ = servers
+    req = urllib.request.Request(f"{ui_url}/items", data=b"{}", method="POST", headers={"Content-Type": "application/json", "X-Veneer-Action": "items.create"})
+    urllib.request.urlopen(req).read()
+    assert Backend.seen["action"] == "items.create"
+
+
+class _StopServer:
+    """Stands in for ThreadingHTTPServer so main() returns instead of serving forever."""
+
+    def __init__(self, *a, **k):
+        pass
+
+    def serve_forever(self):
+        raise KeyboardInterrupt
+
+    def server_close(self):
+        pass
+
+
+def _model_main_would_serve(monkeypatch, *flags):
+    from veneer import cli
+
+    seen = []
+    monkeypatch.setattr(cli, "make_handler", lambda model, api: seen.append(model) or object())
+    monkeypatch.setattr(cli, "ThreadingHTTPServer", _StopServer)
+    code = main(["serve", str(FIX / "fastapi_real.json"), "--api-url", "http://127.0.0.1:9", *flags])
+    return code, (seen[0] if seen else None)
+
+
+def test_cli_login_url_and_read_only_reach_the_served_model(monkeypatch):
+    code, model = _model_main_would_serve(monkeypatch, "--login-url", "/auth/login", "--read-only")
+    assert code == 0
+    assert model["auth"] == {"loginUrl": "/auth/login"}
+    assert all(set(r["operations"]) <= {"list", "detail"} for r in model["resources"])
+    assert any("list" in r["operations"] for r in model["resources"])
+
+
+def test_cli_without_access_flags_serves_the_full_model_and_no_auth(monkeypatch):
+    code, model = _model_main_would_serve(monkeypatch)
+    assert code == 0 and model["auth"] is None
+    assert any("create" in r["operations"] for r in model["resources"])
+
+
+@pytest.mark.parametrize("value", ["http://sso.example.com/", "//evil.example/x", "javascript:alert(1)"])
+def test_cli_rejects_an_unsafe_login_url_before_serving(value, capsys):
+    assert main(["serve", str(FIX / "fastapi_real.json"), "--api-url", "http://127.0.0.1:9", "--login-url", value]) == 1
+    assert "login_url" in capsys.readouterr().err

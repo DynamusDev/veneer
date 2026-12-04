@@ -1,0 +1,32 @@
+{
+  "auth_valid": [
+    {"name": "path", "py": {"login_url": "/auth/login"}, "js": {"loginUrl": "/auth/login"}, "expected": {"loginUrl": "/auth/login"}},
+    {"name": "https url", "py": {"login_url": "https://sso.example.com/start"}, "js": {"loginUrl": "https://sso.example.com/start"}, "expected": {"loginUrl": "https://sso.example.com/start"}},
+    {"name": "null means no auth", "py": null, "js": null, "expected": null},
+    {"name": "empty object means no auth", "py": {}, "js": {}, "expected": null}
+  ],
+  "auth_invalid": [
+    {"name": "unknown key", "py": {"logout_url": "/x"}, "js": {"logoutUrl": "/x"}},
+    {"name": "plain http", "py": {"login_url": "http://sso.example.com/"}, "js": {"loginUrl": "http://sso.example.com/"}},
+    {"name": "protocol-relative", "py": {"login_url": "//evil.example/x"}, "js": {"loginUrl": "//evil.example/x"}},
+    {"name": "javascript scheme", "py": {"login_url": "javascript:alert(1)"}, "js": {"loginUrl": "javascript:alert(1)"}},
+    {"name": "data uri", "py": {"login_url": "data:text/html;base64,PGgxPg=="}, "js": {"loginUrl": "data:text/html;base64,PGgxPg=="}},
+    {"name": "quote in url", "py": {"login_url": "/a\"b"}, "js": {"loginUrl": "/a\"b"}},
+    {"name": "not a string", "py": {"login_url": 5}, "js": {"loginUrl": 5}},
+    {"name": "not an object", "py": "/auth/login", "js": "/auth/login"}
+  ],
+  "allow_valid": [
+    {"name": "read-only everywhere", "allow": {"*": ["list", "detail"]}, "expected": {"items": ["list", "detail"], "comments": ["list", "detail"]}},
+    {"name": "resource overrides the default", "allow": {"*": ["list", "detail"], "items": ["list", "detail", "update"]}, "expected": {"items": ["list", "detail", "update"], "comments": ["list", "detail"]}},
+    {"name": "resource only, others untouched", "allow": {"comments": ["list"]}, "expected": {"items": ["list", "detail", "create", "update", "delete"], "comments": ["list"]}},
+    {"name": "empty list removes everything for that resource", "allow": {"comments": []}, "expected": {"items": ["list", "detail", "create", "update", "delete"], "comments": []}},
+    {"name": "null means no restriction", "allow": null, "expected": {"items": ["list", "detail", "create", "update", "delete"], "comments": ["list", "detail", "create", "update", "delete"]}},
+    {"name": "duplicates and order are normalised", "allow": {"items": ["delete", "list", "list"]}, "expected": {"items": ["list", "delete"], "comments": ["list", "detail", "create", "update", "delete"]}}
+  ],
+  "allow_invalid": [
+    {"name": "unknown operation", "allow": {"items": ["list", "destroy"]}},
+    {"name": "value is not a list", "allow": {"items": "list"}},
+    {"name": "operation is not a string", "allow": {"items": [1]}},
+    {"name": "not an object", "allow": ["list"]}
+  ]
+}

@@ -84,7 +84,7 @@ const en: Guide = {
   limits: [
     <>Pre-release: not published to PyPI or npm.</>,
     <>CRUD screens only. Nesting is supported one level deep; deeper routes are reported, not rendered.</>,
-    <>JSON request bodies only; no file uploads. Bearer-token login only. The generated interface speaks English and Brazilian Portuguese (browser language, switch in the header); labels come from your API as they are, so field names are not translated.</>,
+    <>JSON request bodies only; no file uploads. Login is a bearer token or a hand-off to your own sign-in page; there is no built-in SSO provider, per-user roles or audit log, and hiding screens is not authorization. The generated interface speaks English and Brazilian Portuguese (browser language, switch in the header); labels come from your API as they are, so field names are not translated.</>,
     <>Pagination follows your API when it declares {code("limit")} with {code("offset")} or {code("skip")}, or {code("page")} with a size parameter; otherwise the whole list is fetched. If the endpoint also has a {code("q")}, {code("search")} or {code("query")} string parameter, search is sent to the API and works across pages; sorting only covers the loaded page.</>,
     <>Tested most with FastAPI; the Node adapter passes its tests against shared fixtures but has less real-world use.</>,
   ],
@@ -142,7 +142,7 @@ const pt: Guide = {
   limits: [
     <>Pré-lançamento: não publicado no PyPI nem no npm.</>,
     <>Só telas de CRUD. O aninhamento é suportado em um nível; rotas mais profundas são reportadas, não renderizadas.</>,
-    <>Só corpos de requisição JSON; sem upload de arquivos. Só login por bearer token. A interface gerada fala inglês e português do Brasil (idioma do navegador, com troca no cabeçalho); os nomes vêm da sua API como estão, então os nomes dos campos não são traduzidos.</>,
+    <>Só corpos de requisição JSON; sem upload de arquivos. O login é um bearer token ou um repasse para a sua própria página de entrada; não há provedor de SSO embutido, papéis por usuário nem trilha de auditoria, e esconder telas não é autorização. A interface gerada fala inglês e português do Brasil (idioma do navegador, com troca no cabeçalho); os nomes vêm da sua API como estão, então os nomes dos campos não são traduzidos.</>,
     <>A paginação segue a sua API quando ela declara {code("limit")} com {code("offset")} ou {code("skip")}, ou {code("page")} com um parâmetro de tamanho; caso contrário, a lista inteira é buscada. Se o endpoint também tiver um parâmetro de texto {code("q")}, {code("search")} ou {code("query")}, a busca é enviada à API e funciona entre páginas; a ordenação só cobre a página carregada.</>,
     <>Mais testado com FastAPI; o adaptador Node passa nos testes contra as fixtures compartilhadas, mas tem menos uso no mundo real.</>,
   ],

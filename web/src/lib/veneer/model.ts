@@ -44,6 +44,8 @@ export interface SearchModel {
 export interface AppModel {
   /** Set by the adapters from their `theme` option; null when none. */
   theme?: import("./theme").Theme | null
+  /** Set by the adapters from their `auth` option; null when none. */
+  auth?: import("./access").Auth | null
   title: string
   resources: ResourceModel[]
   unsupported: string[]

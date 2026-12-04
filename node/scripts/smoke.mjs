@@ -31,6 +31,13 @@ themed.use("/app", veneer({ spec, theme: { name: "Acme Orders", accent: "#0AF", 
 const themedServer = themed.listen(0)
 let badTheme = ""
 try { veneer({ spec, theme: { logo: "//evil.example/x.png" } }) } catch (e) { badTheme = e.name }
+const gated = express()
+gated.use("/app", veneer({ spec, auth: { loginUrl: "/auth/login" }, allow: { "*": ["list", "detail"] } }))
+const gatedServer = gated.listen(0)
+let badAuth = ""
+let badAllow = ""
+try { veneer({ spec, auth: { loginUrl: "http://sso.example.com/" } }) } catch (e) { badAuth = e.name }
+try { veneer({ spec, allow: { items: ["destroy"] } }) } catch (e) { badAllow = e.name }
 app.post("/app/x", (_req, res) => res.status(418).end())
 const server = app.listen(0)
 const base = "http://127.0.0.1:" + server.address().port
@@ -48,7 +55,9 @@ ok(r.status === 200 && r.body.includes('id="root"') && r.headers["content-type"]
 r = await raw("/app/_veneer.json")
 const served = JSON.parse(r.body)
 ok(served.theme === null, "no theme: model.theme is null")
+ok(served.auth === null, "no auth: model.auth is null")
 delete served.theme // the golden file covers detection only
+delete served.auth
 ok(r.status === 200 && deepEq(served, golden), "model equals golden")
 r = await raw("/app/manifest.webmanifest")
 ok(r.status === 200 && JSON.parse(r.body).short_name === "Veneer", "no theme: the generic static manifest is served")
@@ -58,6 +67,14 @@ const mf = JSON.parse(r.body)
 ok(r.status === 200 && r.headers["content-type"].startsWith("application/manifest+json") && mf.name === "Acme Orders" && mf.icons[0].src === "https://cdn.example.com/i.png", "theme: dynamic manifest")
 r = await rawT("/app/_veneer.json")
 ok(JSON.parse(r.body).theme.accent === "#00aaff", "theme: accent normalised in the model")
+const rawG = (path) => new Promise((resolve, reject) => http.get("http://127.0.0.1:" + gatedServer.address().port + path, (res) => { let b = ""; res.on("data", (d) => (b += d)); res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, body: b })) }).on("error", reject))
+r = await rawG("/app/_veneer.json")
+const gm = JSON.parse(r.body)
+ok(gm.auth && gm.auth.loginUrl === "/auth/login", "auth: loginUrl is in the model")
+ok(gm.resources.length > 0 && gm.resources.every((x) => Object.keys(x.operations).every((o) => o === "list" || o === "detail")), "allow: only list and detail remain")
+ok(gm.resources.some((x) => "list" in x.operations), "allow: list is still there")
+ok(badAuth === "AccessError", "an http:// loginUrl throws AccessError (got '" + badAuth + "')")
+ok(badAllow === "AccessError", "an unknown operation in allow throws AccessError (got '" + badAllow + "')")
 ok(badTheme === "ThemeError", "a bad theme throws ThemeError when the middleware is created (got '" + badTheme + "')")
 const asset = (await raw("/app/")).body.match(/assets\\/[^"']+\\.js/)?.[0]
 r = await raw("/app/" + asset)
@@ -80,6 +97,7 @@ function sortKeys(v) { return Array.isArray(v) ? v.map(sortKeys) : v && typeof v
 
 server.close()
 themedServer.close()
+gatedServer.close()
 if (failures.length) { console.error("FAIL:\\n- " + failures.join("\\n- ")); process.exit(1) }
 console.log("smoke ok (plain Node " + process.version + ", ESM, express)")
 `)

@@ -63,13 +63,13 @@ const en: Dict = {
     items: [
       { key: "layout", title: "Screens from your schema", text: "List, detail and edit forms generated from your endpoints and models." },
       { key: "phone", title: "Installable PWA", text: "Manifest, service worker and offline shell from day one." },
-      { key: "lock", title: "Login included", text: "Bearer-token auth wired to the API you already have." },
+      { key: "lock", title: "Login included", text: "Bearer-token login, or a hand-off to your own sign-in page." },
       { key: "search", title: "Search, sort, pages", text: "Pages and searches through your API when it declares limit/offset, page/size or a q parameter. Sorting covers the loaded page." },
       { key: "layers", title: "Python and Node", text: "FastAPI and Express-style adapters share one UI bundle and one contract." },
       { key: "terminal", title: "Or just a CLI", text: "veneer serve points the UI at any backend that publishes an OpenAPI file." },
       { key: "palette", title: "Your brand, not ours", text: "Set a name, accent colour, logo and install icon, and the app carries your client's brand instead of ours." },
       { key: "shield", title: "Stays inside your backend", text: "The generated app only talks to your own API. It has no analytics and sends nothing to us." },
-      { key: "info", title: "Honest limits", text: "CRUD screens and bearer-token login. SSO, per-user roles and file uploads are not there yet." },
+      { key: "info", title: "Honest limits", text: "CRUD screens only. No built-in SSO provider, per-user roles or file uploads yet; hiding screens is not authorization." },
     ],
   },
   waitlist: {
@@ -94,11 +94,11 @@ const en: Dict = {
     items: [
       { q: "Is it available today?", a: "Not yet. Veneer works end to end in our tests, but it is not published and there is no installer for the public. The waitlist decides who gets early access and what we polish first." },
       { q: "Which stacks work?", a: "Python with FastAPI is the most tested path. A Node adapter (Express-style middleware) exists and passes its tests, with less real-world mileage. Fastify, Koa and others are not verified." },
-      { q: "What does the UI cover?", a: "Login with a bearer token, list (search, sort, pages), create, edit and delete, built from your OpenAPI schemas, in English or Brazilian Portuguese. Endpoints it cannot map to a screen are listed, never hidden." },
+      { q: "What does the UI cover?", a: "Login with a bearer token or a hand-off to your own sign-in page, list (search, sort, pages), create, edit and delete, built from your OpenAPI schemas, in English or Brazilian Portuguese. Endpoints it cannot map to a screen are listed, never hidden." },
       { q: "Is it open source?", a: "No, Veneer will be a closed-source, paid product. Pricing is not defined yet." },
       { q: "What do you do with my email?", a: "It is used only to write to you about Veneer. Nothing else." },
       { q: "Can I use it under my client's brand?", a: "Yes. You set the name, accent colour, logo and install icon, and nothing on the screen says Veneer. We checked the page text and the tab title; the installed-app icon on a real phone is not verified yet." },
-      { q: "What about SSO, roles and audit logs?", a: "Not yet. Login is a bearer token that your API issues. Roles and audit trails belong in your backend, which knows who the user is. If you need them, say so in the waitlist form: it decides what we build next." },
+      { q: "What about SSO, roles and audit logs?", a: "Partly. Login can be a bearer token, or you point Veneer at your own sign-in page (it can use OIDC or anything else) and it takes the token that page hands back; Veneer does not talk to identity providers itself, and so far this was tested with a plain redirect, not a real provider. You can hide create, edit and delete for the whole app or per resource, but that only removes screens: your API must still enforce who may do what, because anyone can call it without this UI. Every call from the UI carries an X-Veneer-Action header (for example items.update) so your backend can tell UI edits apart in its audit log. Per-user roles and a built-in audit log do not exist. If you need them, say so in the waitlist form: it decides what we build next." },
     ],
   },
   footer: {
@@ -187,13 +187,13 @@ const pt: Dict = {
     items: [
       { key: "layout", title: "Telas a partir do seu schema", text: "Listas, detalhes e formulários de edição gerados a partir dos seus endpoints e modelos." },
       { key: "phone", title: "PWA instalável", text: "Manifest, service worker e shell offline desde o primeiro dia." },
-      { key: "lock", title: "Login incluído", text: "Autenticação por bearer token ligada à API que você já tem." },
+      { key: "lock", title: "Login incluído", text: "Login por bearer token, ou repasse para a sua própria página de entrada." },
       { key: "search", title: "Busca, ordenação, páginas", text: "Pagina e busca pela sua API quando ela declara limit/offset, page/size ou um parâmetro q. A ordenação cobre a página carregada." },
       { key: "layers", title: "Python e Node", text: "Adaptadores para FastAPI e no estilo Express compartilham o mesmo bundle de interface e o mesmo contrato." },
       { key: "terminal", title: "Ou só um CLI", text: "veneer serve aponta a interface para qualquer backend que publique um arquivo OpenAPI." },
       { key: "palette", title: "A sua marca, não a nossa", text: "Defina nome, cor de acento, logo e ícone de instalação, e o app leva a marca do seu cliente em vez da nossa." },
       { key: "shield", title: "Fica dentro do seu backend", text: "O app gerado só conversa com a sua própria API. Não tem analytics e não envia nada para nós." },
-      { key: "info", title: "Limites sem enrolação", text: "Telas de CRUD e login por bearer token. SSO, papéis por usuário e upload de arquivos ainda não existem." },
+      { key: "info", title: "Limites sem enrolação", text: "Só telas de CRUD. Ainda não há provedor de SSO embutido, papéis por usuário nem upload de arquivos; esconder telas não é autorização." },
     ],
   },
   waitlist: {
@@ -218,11 +218,11 @@ const pt: Dict = {
     items: [
       { q: "Já está disponível?", a: "Ainda não. O Veneer funciona de ponta a ponta nos nossos testes, mas não está publicado e não há instalador para o público. A lista de espera define quem recebe acesso antecipado e o que vamos refinar primeiro." },
       { q: "Quais stacks funcionam?", a: "Python com FastAPI é o caminho mais testado. Existe um adaptador Node (middleware no estilo Express) que passa nos testes, com menos uso no mundo real. Fastify, Koa e outros não foram verificados." },
-      { q: "O que a interface cobre?", a: "Login com bearer token, listagem (busca, ordenação, páginas), criação, edição e exclusão, geradas a partir dos seus schemas OpenAPI, em inglês ou português do Brasil. Endpoints que ela não consegue mapear para uma tela são listados, nunca escondidos." },
+      { q: "O que a interface cobre?", a: "Login com bearer token ou repasse para a sua própria página de entrada, listagem (busca, ordenação, páginas), criação, edição e exclusão, geradas a partir dos seus schemas OpenAPI, em inglês ou português do Brasil. Endpoints que ela não consegue mapear para uma tela são listados, nunca escondidos." },
       { q: "É open source?", a: "Não, o Veneer será um produto pago e de código fechado. O preço ainda não está definido." },
       { q: "O que vocês fazem com o meu email?", a: "Ele é usado só para escrever a você sobre o Veneer. Nada além disso." },
       { q: "Posso usar com a marca do meu cliente?", a: "Sim. Você define nome, cor de acento, logo e ícone de instalação, e nada na tela diz Veneer. Conferimos o texto da página e o título da aba; o ícone do app instalado em um celular de verdade ainda não foi verificado." },
-      { q: "E SSO, papéis e logs de auditoria?", a: "Ainda não. O login é um bearer token que a sua API emite. Papéis e trilha de auditoria ficam no seu backend, que sabe quem é o usuário. Se você precisa deles, diga no formulário da lista de espera: isso define o que construímos a seguir." },
+      { q: "E SSO, papéis e logs de auditoria?", a: "Em parte. O login pode ser um bearer token, ou você aponta o Veneer para a sua própria página de entrada (pode usar OIDC ou qualquer outra coisa) e ele pega o token que ela devolve; o Veneer não conversa com provedores de identidade, e até agora isso foi testado com um redirecionamento simples, não com um provedor real. Você pode esconder criar, editar e excluir no app inteiro ou por recurso, mas isso só tira telas: a sua API ainda precisa decidir quem pode o quê, porque qualquer pessoa chama a API sem esta interface. Toda chamada da interface leva um cabeçalho X-Veneer-Action (por exemplo items.update), para o seu backend distinguir edições feitas pela interface na trilha de auditoria dele. Papéis por usuário e trilha de auditoria embutida não existem. Se você precisa deles, diga no formulário da lista de espera: isso define o que construímos a seguir." },
     ],
   },
   footer: {

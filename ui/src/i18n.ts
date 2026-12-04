@@ -20,6 +20,9 @@ export interface Dict {
   apiToken: string
   continue: string
   tokenNote: string
+  continueToSignIn: string
+  ssoNote: string
+  loginFailed: string
   confirmDelete: (resource: string, id: string) => string
   create: string
   noListEndpoint: string
@@ -61,6 +64,9 @@ const en: Dict = {
   apiToken: "API token",
   continue: "Continue",
   tokenNote: "The token is sent as a Bearer header and kept only for this browser session.",
+  continueToSignIn: "Continue to sign in",
+  ssoNote: "You will be sent to your organisation's login and brought back here.",
+  loginFailed: "Sign-in could not be completed. Please try again.",
   confirmDelete: (r, id) => `Delete ${r} ${id}?`,
   create: "New",
   noListEndpoint: "This resource has no list endpoint.",
@@ -102,6 +108,9 @@ const pt: Dict = {
   apiToken: "Token da API",
   continue: "Continuar",
   tokenNote: "O token é enviado como cabeçalho Bearer e fica guardado só durante esta sessão do navegador.",
+  continueToSignIn: "Continuar para entrar",
+  ssoNote: "Você será levado ao login da sua organização e trazido de volta para cá.",
+  loginFailed: "Não foi possível concluir a entrada. Tente novamente.",
   confirmDelete: (r, id) => `Excluir ${r} ${id}?`,
   create: "Novo",
   noListEndpoint: "Este recurso não tem endpoint de listagem.",

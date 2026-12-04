@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import { dirname, extname, join, normalize, resolve as resolvePath, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { detectResources, loadSpec, type AppModel } from "./model.js"
+import { applyAllow, validateAllow, validateAuth, type Allow, type Auth } from "./access.js"
 import { manifestFor, validateTheme, type Theme } from "./theme.js"
 
 export interface VeneerOptions {
@@ -14,6 +15,17 @@ export interface VeneerOptions {
    * installed app shows the generic Veneer icon. Throws ThemeError right away if a value is not allowed.
    */
   theme?: Theme
+  /**
+   * Send people to your own login instead of a token field: `{ loginUrl: "/auth/login" }`. The browser goes to
+   * `<loginUrl>?return=<app url>&state=<random>`; redirect back to `<return>#access_token=<token>&state=<same state>`.
+   */
+  auth?: Auth
+  /**
+   * Hide screens and buttons for operations that are not listed, e.g. `{ "*": ["list", "detail"], items: ["list", "detail", "update"] }`.
+   * NOT authorization: your API must enforce permissions itself. Every API call from the UI also carries
+   * `X-Veneer-Action: <resource>.<operation>` so your backend can tell UI edits apart in its audit log.
+   */
+  allow?: Allow
 }
 
 type Next = (err?: unknown) => void
@@ -41,12 +53,14 @@ export function veneer(opts: VeneerOptions) {
     throw new Error("Veneer UI bundle is missing from this install (static/index.html).")
   }
   const theme = validateTheme(opts.theme)
+  const auth = validateAuth(opts.auth)
+  const allow = validateAllow(opts.allow)
   let cached: AppModel | null = null
   const getModel = async (): Promise<AppModel> => {
     if (cached && typeof opts.spec !== "function") return cached
     const raw = typeof opts.spec === "function" ? await opts.spec() : opts.spec
     const spec = loadSpec(raw)
-    const model = { ...detectResources(spec, String(spec.info?.title ?? "")), theme }
+    const model = applyAllow({ ...detectResources(spec, String(spec.info?.title ?? "")), theme, auth }, allow)
     if (typeof opts.spec !== "function") cached = model
     return model
   }

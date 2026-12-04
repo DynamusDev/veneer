@@ -38,6 +38,8 @@ export interface ResourceModel {
 }
 export interface AppModel {
   theme?: Theme | null
+  /** External login hand-off, when the app was mounted with `auth`. */
+  auth?: { loginUrl: string } | null
   title: string
   resources: ResourceModel[]
   unsupported: string[]

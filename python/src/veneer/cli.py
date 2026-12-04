@@ -14,12 +14,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .access import AccessError, apply_allow, validate_allow, validate_auth
 from .loader import SpecError, load_spec
 from .resources import detect_resources
 from .theme import ThemeError, manifest_for, validate_theme
 
 STATIC = Path(__file__).parent / "static"
-FORWARD_REQ = {"authorization", "content-type", "accept"}
+FORWARD_REQ = {"authorization", "content-type", "accept", "x-veneer-action"}
 HOP = {"transfer-encoding", "connection", "keep-alive", "content-length", "server", "date"}
 
 
@@ -122,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--accent", help="accent colour as hex, e.g. #0ea5e9")
     s.add_argument("--logo", help="logo: https:// URL, /path, ./path or base64 image data: URI")
     s.add_argument("--icon", help="512x512 PNG for the installed app (same forms as --logo)")
+    s.add_argument("--login-url", help="send people to this login (path or https URL) instead of asking for a token")
+    s.add_argument("--read-only", action="store_true", help="hide create, edit and delete (UI only; your API must enforce it)")
     args = p.parse_args(argv)
 
     if not (STATIC / "index.html").exists():
@@ -148,9 +151,17 @@ def main(argv: list[str] | None = None) -> int:
     except ThemeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
+    try:
+        auth = validate_auth({"login_url": args.login_url} if args.login_url else None)
+        allow = validate_allow({"*": ["list", "detail"]} if args.read_only else None)
+    except AccessError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
     res = detect_resources(spec)
     model = res.to_dict(title=spec.get("info", {}).get("title", ""))
     model["theme"] = theme
+    model["auth"] = auth
+    apply_allow(model, allow)
     print(f"read {len(res.resources)} resource(s), {len(res.unsupported)} unsupported endpoint(s)")
     server = ThreadingHTTPServer((args.host, args.port), make_handler(model, api_url))
     print(f"UI: http://{args.host}:{args.port}/app/   backend: {api_url}   (Ctrl+C to stop)")

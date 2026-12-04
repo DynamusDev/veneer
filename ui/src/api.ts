@@ -12,8 +12,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
+/** `action` (e.g. "items.update") goes out as X-Veneer-Action so a backend can tell UI edits apart in its audit log. */
+export async function api<T = unknown>(method: string, path: string, body?: unknown, action?: string): Promise<T> {
   const headers: Record<string, string> = {}
+  if (action) headers["X-Veneer-Action"] = encodeURIComponent(action)
   const t = token.get()
   if (t) headers.Authorization = `Bearer ${t}`
   if (body !== undefined) headers["Content-Type"] = "application/json"

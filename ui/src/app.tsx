@@ -3,6 +3,7 @@ import { ApiError, api, token } from "./api"
 import { type FieldError, buildBody, collectionUrl, extractRows, extractTotal, listUrl, pageSize, filterRows, itemUrl, listColumns, paginate, parseRoute, resourceHref, rowId, sortRows, toRaw } from "./lib"
 import { Icon } from "./icons"
 import { applyTheme } from "./theme"
+import { consumeHandoff, startLogin } from "./auth"
 import { LANGS, LangContext, dictionaries, loadLang, saveLang, useT, type Lang } from "./i18n"
 import type { AppModel, FieldModel, ResourceModel } from "./types"
 
@@ -32,7 +33,8 @@ function Main({ other, setLang }: { other: Lang; setLang: (l: Lang) => void }) {
   const t = useT()
   const [model, setModel] = useState<AppModel | null>(null)
   const [error, setError] = useState("")
-  const [authed, setAuthed] = useState(!!token.get())
+  const [handoff] = useState(consumeHandoff) // before useHash: it clears the token from the address bar
+  const [authed, setAuthed] = useState(() => handoff === "ok" || !!token.get())
   const hash = useHash()
 
   useEffect(() => {
@@ -46,7 +48,7 @@ function Main({ other, setLang }: { other: Lang; setLang: (l: Lang) => void }) {
   const sw = { other, setLang, brand, logo: model?.theme?.logo }
   if (error) return <Shell {...sw}><p class="err" role="alert">{error}</p></Shell>
   if (!model) return <Shell {...sw}><p class="muted">{t.loading}</p></Shell>
-  if (!authed) return <Shell {...sw}><Login onDone={() => setAuthed(true)} /></Shell>
+  if (!authed) return <Shell {...sw}><Login onDone={() => setAuthed(true)} loginUrl={model.auth?.loginUrl} failed={handoff === "failed"} /></Shell>
 
   const { res, parentId, sub } = parseRoute(hash, model.resources)
   const topLevel = model.resources.filter((r) => !r.parent)
@@ -95,9 +97,18 @@ function Shell(p: { brand: string; logo?: string; onLogout?: () => void; other: 
   )
 }
 
-function Login({ onDone }: { onDone: () => void }) {
+function Login({ onDone, loginUrl, failed }: { onDone: () => void; loginUrl?: string; failed: boolean }) {
   const t = useT()
   const [v, setV] = useState("")
+  if (loginUrl)
+    return (
+      <div class="card narrow">
+        <h1>{t.signIn}</h1>
+        {failed && <p class="err" role="alert">{t.loginFailed}</p>}
+        <button type="button" onClick={() => startLogin(loginUrl)}>{t.continueToSignIn}</button>
+        <p class="muted">{t.ssoNote}</p>
+      </div>
+    )
   return (
     <form class="card narrow" onSubmit={(e) => { e.preventDefault(); if (v.trim()) { token.set(v.trim()); onDone() } }}>
       <h1>{t.signIn}</h1>
@@ -149,7 +160,7 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
   const load = () => {
     if (!op) return
     const mine = ++seq.current
-    api(op.method.toUpperCase(), listUrl(res, parentId, { pageIndex, size, search: applied }))
+    api(op.method.toUpperCase(), listUrl(res, parentId, { pageIndex, size, search: applied }), undefined, `${res.name}.list`)
       .then((d) => {
         if (mine !== seq.current) return // a newer request superseded this one
         const r = extractRows(d)
@@ -180,7 +191,7 @@ function List({ res, parentId, nested, onAuth }: { res: ResourceModel; parentId:
 
   async function remove(id: string) {
     if (!res.operations.delete || !confirm(t.confirmDelete(res.name, id))) return
-    try { await api("DELETE", itemUrl(res, id, parentId)); load() } catch (e) { setErr(fail(e)) }
+    try { await api("DELETE", itemUrl(res, id, parentId), undefined, `${res.name}.delete`); load() } catch (e) { setErr(fail(e)) }
   }
 
   return (
@@ -257,7 +268,7 @@ function Form({ res, parentId, id, onAuth }: { res: ResourceModel; parentId: str
 
   useEffect(() => {
     if (id === null) return
-    api<Record<string, unknown>>("GET", itemUrl(res, id, parentId)).then((row) => setRaw(toRaw(fields, row))).catch((e) => setErr(fail(e)))
+    api<Record<string, unknown>>("GET", itemUrl(res, id, parentId), undefined, `${res.name}.detail`).then((row) => setRaw(toRaw(fields, row))).catch((e) => setErr(fail(e)))
   }, [id])
 
   async function submit(e: Event) {
@@ -267,8 +278,8 @@ function Form({ res, parentId, id, onAuth }: { res: ResourceModel; parentId: str
     if (Object.keys(errors).length) return
     setBusy(true); setErr("")
     try {
-      if (id === null) await api("POST", collectionUrl(res, parentId), body)
-      else await api(res.operations.update.method.toUpperCase(), itemUrl(res, id, parentId), body)
+      if (id === null) await api("POST", collectionUrl(res, parentId), body, `${res.name}.create`)
+      else await api(res.operations.update.method.toUpperCase(), itemUrl(res, id, parentId), body, `${res.name}.update`)
       location.hash = resourceHref(res, parentId)
     } catch (e) { setErr(fail(e)) } finally { setBusy(false) }
   }

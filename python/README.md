@@ -44,6 +44,19 @@ Node: `veneer({ spec, theme })`. CLI: `veneer serve openapi.json --api-url ... -
 
 English and Brazilian Portuguese, chosen from the saved choice (localStorage), then the browser language, then English; a button in the header switches. Names that come from your API (resources, fields, error messages from the backend) are shown as they are. Verified in a browser: auto-detection from a pt-BR browser, switching on the form screen (validation errors are retranslated), and persistence after reload. Not verified: right-to-left or other languages.
 
+## Access: login hand-off, hidden operations, audit header
+```python
+mount(app, "/app",
+      auth={"login_url": "/auth/login"},                       # path or https:// URL
+      allow={"*": ["list", "detail"], "items": ["list", "detail", "update"]})
+```
+CLI: `veneer serve openapi.json --api-url ... --login-url /auth/login --read-only`.
+
+- **Login hand-off.** The sign-in screen becomes "Continue to sign in". The browser goes to `<login_url>?return=<app url>&state=<random>`; your login redirects back to `<return>#access_token=<token>&state=<same state>`. The app keeps the token for the tab only, removes it from the address bar, and ignores a hand-off whose `state` does not match the one it created (so a crafted link cannot sign you in with someone else's token) or whose token has unexpected characters. Veneer does not implement OIDC itself: your login does that and returns a token your API accepts as a Bearer token.
+- **`allow`** hides screens and buttons for operations that are not listed; an entry for a resource overrides `"*"`. Operations: `list`, `detail`, `create`, `update`, `delete`. **This is not authorization**: anyone can call your API without this UI, so your API must enforce permissions.
+- **Audit header.** Every call from the UI carries `X-Veneer-Action: <resource>.<operation>` (for example `items.update`), percent-encoded, so your backend can tell UI edits apart in its audit log. The CLI proxy forwards it.
+- Verified in a browser with the FastAPI adapter (wheel installed in a clean venv, a login route that simply redirects back): external sign-in, token removed from the URL, create/delete hidden, edit and nested read-only screens, the header seen by the backend, and a forged link with a wrong `state` rejected without storing a token. Unit-tested: validation and conformance with the Node implementation (shared cases in `fixtures/access/cases.json`), the CLI flags reaching the served model, and the header crossing the proxy. **Not verified:** a real identity provider, the Node adapter or the CLI flags against a live backend in a browser, and other `allow` setups than the one above.
+
 ## Known issues / not verified
 - **FastAPI 0.165.1 + opentelemetry-api 1.46.0 return 500 on every request** (`TypeError: get_logger() takes 1 positional argument but 3 positional arguments...` inside `fastapi/telemetry`). Not caused by Veneer; pinning `opentelemetry-api<1.46` fixed it in the test venv (1.45.3). Not reported upstream yet.
 - PWA install prompt not tested in a browser; PNG 192/512 icons added (rasterised from the SVG with macOS Quick Look).
@@ -51,4 +64,4 @@ English and Brazilian Portuguese, chosen from the saved choice (localStorage), t
 - Nested resources: one level only (`/parents/{id}/children[/{cid}]`), and only when the parent has a collection and an item route; deeper levels and orphans are listed as unsupported. Verified in a browser against the demo API (create / edit / delete / parent isolation).
 - No offline data, JSON specs only, local `$ref` only.
 - CLI tested only against the demo backend and with unit tests (proxy headers, 502, path traversal).
-- Only one demo backend tested; auth is bearer-token only.
+- Only one demo backend tested. Login is a bearer token or the hand-off below; there is no built-in SSO provider, per-user roles or audit log.
