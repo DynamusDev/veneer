@@ -1,5 +1,7 @@
 import { Nav } from "@/components/landing/nav"
 import { Hero } from "@/components/landing/hero"
+import { Screenshot } from "@/components/landing/screenshot"
+import { HowItWorks } from "@/components/landing/how-it-works"
 import { Features } from "@/components/landing/features"
 import { Faq } from "@/components/landing/faq"
 import { Waitlist } from "@/components/landing/waitlist"
@@ -10,6 +12,8 @@ export default function Home() {
     <main className="bg-[radial-gradient(1200px_600px_at_70%_-10%,oklch(0.3_0.08_160),transparent_60%)]">
       <Nav />
       <Hero />
+      <Screenshot />
+      <HowItWorks />
       <Features />
       <Waitlist />
       <Faq />
