@@ -1,12 +1,16 @@
 # Veneer
 
-A thin, installable layer that puts a ready-made web UI (PWA included) on top of your Python or Node backend.
+Reads your OpenAPI contract and serves an installable web app (PWA) with lists, forms and login, next to your Python or Node backend. Closed source, pre-release.
 
-> Status: idea stage. Nothing is built yet. Positioning, audience and scope are still being validated.
+| Path | What |
+|---|---|
+| `python/` | Python adapter: loader, resource detection, FastAPI `mount()`, `veneer serve` CLI |
+| `node/` | Node adapter: Express-style middleware (port of the Python detector, checked against shared golden files) |
+| `ui/` | Shared frontend bundle (Preact + Vite, hand-written service worker) |
+| `web/` | Marketing site (Next.js, Tailwind, shadcn/ui, Prisma + Postgres waitlist) |
+| `fixtures/` | OpenAPI samples and golden resource models |
+| `docs/` | Plan, design, interview kit, deploy notes |
 
-## Planned stages
-1. Validate: landing page + waitlist, 5–10 conversations.
-2. One narrow wedge (single ecosystem / framework).
-3. Small MVP with tests, docs and one-command install.
-4. Payments only on demand (hosted provider, licence keys).
-5. Docs-based AI support with escalation.
+Run everything the way CI does: `./scripts/check.sh` (Node >= 22.12, Python >= 3.10).
+
+Status and known issues: `python/README.md`, `node/README.md`. Nothing is published to npm/PyPI and no deploy exists yet.
