@@ -1,10 +1,15 @@
 import { ImageResponse } from "next/og"
+import type { Locale } from "./i18n"
 
-export const alt = "Veneer: generate a web app (PWA) from your OpenAPI backend"
-export const size = { width: 1200, height: 630 }
-export const contentType = "image/png"
+export const OG_SIZE = { width: 1200, height: 630 }
 
-export default function OpengraphImage() {
+const copy: Record<Locale, { a: string; b: string; sub: string }> = {
+  en: { a: "Your backend already has a contract.", b: "Get the app.", sub: "OpenAPI in, installable web app (PWA) out. FastAPI and Node." },
+  pt: { a: "Seu backend já tem um contrato.", b: "Receba o app.", sub: "OpenAPI entra, app web instalável (PWA) sai. FastAPI e Node." },
+}
+
+export function ogImage(locale: Locale) {
+  const c = copy[locale]
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#04100a", color: "#d8f3e6" }}>
@@ -17,11 +22,11 @@ export default function OpengraphImage() {
           Veneer
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", marginTop: 36, fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
-          Your backend already has a contract.&nbsp;<span style={{ color: "#2ee59d" }}>Get the app.</span>
+          {c.a}&nbsp;<span style={{ color: "#2ee59d" }}>{c.b}</span>
         </div>
-        <div style={{ marginTop: 32, fontSize: 32, color: "#7fa493" }}>OpenAPI in, installable web app (PWA) out. FastAPI and Node.</div>
+        <div style={{ marginTop: 32, fontSize: 32, color: "#7fa493" }}>{c.sub}</div>
       </div>
     ),
-    size,
+    OG_SIZE,
   )
 }

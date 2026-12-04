@@ -2,6 +2,10 @@
 
 Nothing here has been run. Creating the Vercel project, the domain and the production database settings need the founder's explicit approval.
 
+## Languages
+
+The site is bilingual: English at `/` and Brazilian Portuguese under `/pt` (home and the guide). Each language has its own root layout (`web/src/app/(en)`, `(pt)`) so `<html lang>` is static and correct. All copy lives in `web/src/lib/dictionaries.ts` and `web/src/lib/guide.tsx`; paths in `web/src/lib/i18n.ts`. Every page declares canonical + hreflang (`en`, `pt-BR`, `x-default`) and the sitemap lists the alternates. The generated product UI (`ui/`) is English only for now.
+
 ## 1. Domain first (SEO depends on it)
 Pick the domain, then set `NEXT_PUBLIC_SITE_URL=https://<domain>` (no trailing slash) for the **Production** environment only. Until it is set, the site serves `noindex` and `robots.txt` disallows everything; Preview deployments never become indexable either. Canonical, sitemap, Open Graph URLs and JSON-LD all derive from this one variable.
 

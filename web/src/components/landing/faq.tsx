@@ -1,13 +1,12 @@
-import { faqs } from "@/lib/jsonld"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import type { Dict } from "@/lib/dictionaries"
 
-
-export function Faq() {
+export function Faq({ t }: { t: Dict }) {
   return (
     <section className="mx-auto max-w-3xl px-6 py-16">
-      <h2 className="mb-6 text-3xl font-semibold tracking-tight">Questions</h2>
+      <h2 className="mb-6 text-3xl font-semibold tracking-tight">{t.faq.title}</h2>
       <Accordion>
-        {faqs.map((f, i) => (
+        {t.faq.items.map((f, i) => (
           <AccordionItem key={f.q} value={`q${i}`}>
             <AccordionTrigger>{f.q}</AccordionTrigger>
             <AccordionContent>{f.a}</AccordionContent>
