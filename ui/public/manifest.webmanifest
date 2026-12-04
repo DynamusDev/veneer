@@ -1,0 +1,10 @@
+{
+  "name": "Veneer app",
+  "short_name": "Veneer",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04100a",
+  "theme_color": "#04100a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -33,13 +33,38 @@ class Resource:
     item_path: str | None = None
     id_param: str | None = None
     operations: dict[str, Operation] = field(default_factory=dict)  # list/create/detail/update/delete
-    fields: list[Field] = field(default_factory=list)
+    fields: list[Field] = field(default_factory=list)  # read model (list / detail)
+    form_fields: list[Field] = field(default_factory=list)  # write model (create / update body)
 
 
 @dataclass
 class Resources:
     resources: list[Resource] = field(default_factory=list)
     unsupported: list[str] = field(default_factory=list)  # "METHOD /path: reason"
+
+    def to_dict(self, title: str = "") -> dict:
+        """JSON shape consumed by the UI bundle (camelCase)."""
+        return {
+            "title": title,
+            "resources": [
+                {
+                    "name": r.name,
+                    "collectionPath": r.collection_path,
+                    "itemPath": r.item_path,
+                    "idParam": r.id_param,
+                    "operations": {k: {"method": o.method, "path": o.path} for k, o in r.operations.items()},
+                    "fields": [_field_dict(f) for f in r.fields],
+                    "formFields": [_field_dict(f) for f in r.form_fields],
+                }
+                for r in self.resources
+            ],
+            "unsupported": self.unsupported,
+        }
+
+
+def _field_dict(f: "Field") -> dict:
+    return {"name": f.name, "type": f.type, "required": f.required, "nullable": f.nullable,
+            "readOnly": f.read_only, "format": f.format, "enum": f.enum}
 
 
 def detect_resources(spec: dict) -> Resources:
@@ -81,6 +106,7 @@ def detect_resources(spec: dict) -> Resources:
         if not res.operations:
             continue
         res.fields = _fields_for(res, paths)
+        res.form_fields = _form_fields_for(res, paths)
         out.resources.append(res)
     return out
 
@@ -130,6 +156,19 @@ def _fields_for(res: Resource, paths: dict) -> list[Field]:
     for schema in candidates:
         if schema and schema.get("properties"):
             return _schema_fields(schema)
+    return []
+
+
+def _form_fields_for(res: Resource, paths: dict) -> list[Field]:
+    bodies = []
+    if "create" in res.operations:
+        bodies.append(_json_schema(paths[res.collection_path]["post"], "request"))
+    if "update" in res.operations:
+        op = res.operations["update"]
+        bodies.append(_json_schema(paths[res.item_path][op.method], "request"))
+    for schema in bodies:
+        if schema and schema.get("properties"):
+            return [f for f in _schema_fields(schema) if not f.read_only]
     return []
 
 

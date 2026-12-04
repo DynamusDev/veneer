@@ -62,3 +62,31 @@ def test_rejects_bad_specs(bad):
 def test_rejects_remote_ref():
     with pytest.raises(SpecError):
         load_spec({"openapi": "3.1.0", "paths": {"/x": {"get": {"responses": {"200": {"$ref": "http://evil/x"}}}}}})
+
+
+def test_real_fastapi_output():
+    r = detect_resources(load_spec(FIX / "fastapi_real.json"))
+    assert [x.name for x in r.resources] == ["items"]
+    items = r.resources[0]
+    assert set(items.operations) == {"list", "create", "detail", "update", "delete"}
+    f = {x.name: x for x in items.fields}
+    assert f["id"].type == "integer" and f["id"].required
+    assert f["note"].type == "string" and f["note"].nullable
+    assert f["price"].type == "number" and f["price"].nullable
+    assert f["live"].type == "boolean"
+    assert r.unsupported == []
+
+
+def test_to_dict_is_json_serialisable_and_camel_case():
+    import json
+    d = detect_resources(load_spec(FIX / "fastapi_real.json")).to_dict(title="Demo")
+    json.dumps(d)
+    r = d["resources"][0]
+    assert d["title"] == "Demo" and r["collectionPath"] == "/items" and r["idParam"] == "item_id"
+    assert {f["name"] for f in r["fields"]} == {"name", "note", "price", "live", "id"}
+
+
+def test_form_fields_come_from_request_body():
+    r = detect_resources(load_spec(FIX / "fastapi_real.json")).resources[0]
+    assert {f.name for f in r.form_fields} == {"name", "note", "price", "live"}  # no id
+    assert next(f for f in r.form_fields if f.name == "name").required

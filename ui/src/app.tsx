@@ -1,0 +1,199 @@
+import { useEffect, useState } from "preact/hooks"
+import { ApiError, api, token } from "./api"
+import { buildBody, extractRows, itemUrl, listColumns, rowId, toRaw } from "./lib"
+import type { AppModel, ResourceModel } from "./types"
+
+function useHash() {
+  const [h, setH] = useState(location.hash.slice(1) || "/")
+  useEffect(() => {
+    const on = () => setH(location.hash.slice(1) || "/")
+    addEventListener("hashchange", on)
+    return () => removeEventListener("hashchange", on)
+  }, [])
+  return h
+}
+
+export function App() {
+  const [model, setModel] = useState<AppModel | null>(null)
+  const [error, setError] = useState("")
+  const [authed, setAuthed] = useState(!!token.get())
+  const hash = useHash()
+
+  useEffect(() => {
+    fetch("./_veneer.json")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Could not load the app model (${r.status}).`))))
+      .then(setModel)
+      .catch((e) => setError(String(e.message ?? e)))
+  }, [])
+
+  if (error) return <Shell><p class="err" role="alert">{error}</p></Shell>
+  if (!model) return <Shell><p class="muted">Loading…</p></Shell>
+  if (!authed) return <Shell title={model.title}><Login onDone={() => setAuthed(true)} /></Shell>
+
+  const [, resName, sub] = hash.split("/")
+  const res = model.resources.find((r) => r.name === resName) ?? null
+  const logout = () => { token.clear(); setAuthed(false) }
+
+  return (
+    <Shell title={model.title} onLogout={logout}>
+      <div class="layout">
+        <nav aria-label="Resources">
+          {model.resources.map((r) => (
+            <a key={r.name} href={`#/${r.name}`} aria-current={r.name === resName ? "page" : undefined}>{r.name}</a>
+          ))}
+        </nav>
+        <section>
+          {!res && <p class="muted">Pick a resource.</p>}
+          {res && !sub && <List res={res} onAuth={logout} />}
+          {res && sub && <Form key={res.name + sub} res={res} id={sub === "new" ? null : decodeURIComponent(sub)} onAuth={logout} />}
+          {model.unsupported.length > 0 && (
+            <details class="muted"><summary>{model.unsupported.length} endpoint(s) not shown</summary>
+              <ul>{model.unsupported.map((u) => <li key={u}><code>{u}</code></li>)}</ul>
+            </details>
+          )}
+        </section>
+      </div>
+    </Shell>
+  )
+}
+
+function Shell(p: { title?: string; onLogout?: () => void; children: preact.ComponentChildren }) {
+  return (
+    <>
+      <header>
+        <strong>{p.title || "Veneer"}</strong>
+        {p.onLogout && <button class="ghost" onClick={p.onLogout}>Log out</button>}
+      </header>
+      <main>{p.children}</main>
+    </>
+  )
+}
+
+function Login({ onDone }: { onDone: () => void }) {
+  const [v, setV] = useState("")
+  return (
+    <form class="card narrow" onSubmit={(e) => { e.preventDefault(); if (v.trim()) { token.set(v.trim()); onDone() } }}>
+      <h1>Sign in</h1>
+      <label>API token<input type="password" value={v} onInput={(e) => setV(e.currentTarget.value)} autocomplete="off" required /></label>
+      <button type="submit">Continue</button>
+      <p class="muted">The token is sent as a Bearer header and kept only for this browser session.</p>
+    </form>
+  )
+}
+
+function useRequest(onAuth: () => void) {
+  return (e: unknown) => {
+    if (e instanceof ApiError && e.status === 401) { onAuth(); return "" }
+    return e instanceof Error ? e.message : String(e)
+  }
+}
+
+function List({ res, onAuth }: { res: ResourceModel; onAuth: () => void }) {
+  const [rows, setRows] = useState<Record<string, unknown>[] | null>(null)
+  const [err, setErr] = useState("")
+  const fail = useRequest(onAuth)
+  const op = res.operations.list
+  const load = () => {
+    if (!op) return
+    api(op.method.toUpperCase(), op.path).then((d) => setRows(extractRows(d))).catch((e) => setErr(fail(e)))
+  }
+  useEffect(load, [res.name])
+  const cols = listColumns(res)
+
+  async function remove(id: string) {
+    if (!res.operations.delete || !confirm(`Delete ${res.name} ${id}?`)) return
+    try { await api("DELETE", itemUrl(res, id)); load() } catch (e) { setErr(fail(e)) }
+  }
+
+  return (
+    <>
+      <div class="bar">
+        <h1>{res.name}</h1>
+        {res.operations.create && <a class="btn" href={`#/${res.name}/new`}>New</a>}
+      </div>
+      {err && <p class="err" role="alert">{err}</p>}
+      {!op && <p class="muted">This resource has no list endpoint.</p>}
+      {op && rows === null && !err && <p class="muted">Loading…</p>}
+      {rows && rows.length === 0 && <p class="muted">Nothing here yet.</p>}
+      {rows && rows.length > 0 && (
+        <div class="scroll">
+          <table>
+            <thead><tr>{cols.map((c) => <th key={c.name}>{c.name}</th>)}<th /></tr></thead>
+            <tbody>
+              {rows.map((row, i) => {
+                const id = rowId(res, row)
+                return (
+                  <tr key={id ?? i}>
+                    {cols.map((c) => <td key={c.name}>{String(row[c.name] ?? "")}</td>)}
+                    <td class="actions">
+                      {id && res.operations.detail && <a href={`#/${res.name}/${encodeURIComponent(id)}`}>Edit</a>}
+                      {id && res.operations.delete && <button class="ghost" onClick={() => remove(id)}>Delete</button>}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  )
+}
+
+function Form({ res, id, onAuth }: { res: ResourceModel; id: string | null; onAuth: () => void }) {
+  const fields = res.formFields
+  const [raw, setRaw] = useState<Record<string, string | boolean>>(toRaw(fields, null))
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [err, setErr] = useState("")
+  const [busy, setBusy] = useState(false)
+  const fail = useRequest(onAuth)
+
+  useEffect(() => {
+    if (id === null) return
+    api<Record<string, unknown>>("GET", itemUrl(res, id)).then((row) => setRaw(toRaw(fields, row))).catch((e) => setErr(fail(e)))
+  }, [id])
+
+  async function submit(e: Event) {
+    e.preventDefault()
+    const { body, errors } = buildBody(fields, raw)
+    setErrors(errors)
+    if (Object.keys(errors).length) return
+    setBusy(true); setErr("")
+    try {
+      if (id === null) await api("POST", res.collectionPath, body)
+      else await api(res.operations.update.method.toUpperCase(), itemUrl(res, id), body)
+      location.hash = `#/${res.name}`
+    } catch (e) { setErr(fail(e)) } finally { setBusy(false) }
+  }
+
+  const canSave = id === null ? !!res.operations.create : !!res.operations.update
+  return (
+    <form class="card" onSubmit={submit} noValidate>
+      <h1>{id === null ? `Create (${res.name})` : `Edit ${res.name} #${id}`}</h1>
+      {fields.length === 0 && <p class="muted">No editable fields were found in the API schema.</p>}
+      {fields.map((f) => (
+        <label key={f.name}>
+          <span>{f.name}{f.required && !f.nullable ? " *" : ""}</span>
+          {f.type === "boolean" ? (
+            <input type="checkbox" checked={raw[f.name] === true} onChange={(e) => setRaw({ ...raw, [f.name]: e.currentTarget.checked })} />
+          ) : f.enum ? (
+            <select value={String(raw[f.name] ?? "")} onChange={(e) => setRaw({ ...raw, [f.name]: e.currentTarget.value })}>
+              <option value="">—</option>
+              {f.enum.map((o) => <option key={String(o)} value={String(o)}>{String(o)}</option>)}
+            </select>
+          ) : f.type === "integer" || f.type === "number" ? (
+            <input type="number" step={f.type === "number" ? "any" : "1"} value={String(raw[f.name] ?? "")} onInput={(e) => setRaw({ ...raw, [f.name]: e.currentTarget.value })} />
+          ) : (
+            <input type="text" value={String(raw[f.name] ?? "")} onInput={(e) => setRaw({ ...raw, [f.name]: e.currentTarget.value })} />
+          )}
+          {errors[f.name] && <em class="err">{errors[f.name]}</em>}
+        </label>
+      ))}
+      {err && <p class="err" role="alert">{err}</p>}
+      <div class="bar">
+        <a href={`#/${res.name}`}>Cancel</a>
+        {canSave && <button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>}
+      </div>
+    </form>
+  )
+}
