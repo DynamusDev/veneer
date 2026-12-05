@@ -1,6 +1,6 @@
 # veneerkit (Python adapter) — v0.1.0a1, pre-release
 
-Install: `pip install --pre veneerkit` (a plain `pip install veneerkit` also works while only pre-releases exist). The distribution is called `veneerkit` because `veneer` is taken on PyPI; you still `import veneer`, and the command is `veneer`. Proprietary pre-release license: evaluation use only (see `LICENSE`). Third-party notices: `veneer/THIRD_PARTY_NOTICES.txt`.
+Install: `pip install --pre veneerkit` (a plain `pip install veneerkit` also works while only pre-releases exist). The distribution is called `veneerkit` because `veneer` is taken on PyPI; you still `import veneer`, and the command is `veneer`. MIT licensed (see `LICENSE`); 0.1.0a1 shipped under a proprietary evaluation license, 0.1.0a2 and later are MIT. Third-party notices: `veneer/THIRD_PARTY_NOTICES.txt`.
 
 ```python
 from veneer.fastapi import mount

@@ -51,7 +51,7 @@ const en: Guide = {
     { name: "Hand-written frontend + generated client", youWrite: "Every screen, routing, auth handling", goodWhen: "The UI is the product and needs full control", watch: "Needs frontend skills and ongoing time. Generated clients remove only the HTTP layer." },
     { name: "Low-code internal-tool builders", youWrite: "Screens, assembled in the vendor's editor", goodWhen: "You need an internal dashboard quickly and accept a separate platform", watch: "Another system to host or pay for; some plans are priced per user. Screens live outside your repo." },
     { name: "OpenAPI-driven UI generators", youWrite: "Nothing, if your spec is good", goodWhen: "The API is already described by an OpenAPI document", watch: "Coverage of spec features varies by tool and version; test with your own document." },
-    { name: "Veneer (pre-release)", youWrite: "One line to mount it, plus a clean OpenAPI document", goodWhen: "You want screens served next to your API, installable as a PWA", watch: "Alpha on PyPI and npm (evaluation licence, no production use). Covers CRUD screens only (see limits below)." },
+    { name: "Veneer (pre-release)", youWrite: "One line to mount it, plus a clean OpenAPI document", goodWhen: "You want screens served next to your API, installable as a PWA", watch: "Alpha on PyPI and npm (MIT from 0.1.0a2). Covers CRUD screens only (see limits below)." },
   ],
   approachesTitle: "The four approaches",
   s1: {
@@ -82,7 +82,7 @@ const en: Guide = {
   },
   limitsTitle: "Limits today",
   limits: [
-    <>Pre-release alpha on PyPI and npm (veneerkit), under an evaluation licence: no production use.</>,
+    <>Pre-release alpha on PyPI and npm (veneerkit), MIT licensed from 0.1.0a2 on.</>,
     <>CRUD screens only. Nesting is supported one level deep; deeper routes are reported, not rendered.</>,
     <>JSON request bodies only; no file uploads. Login is a bearer token or a hand-off to your own sign-in page; there is no built-in SSO provider, per-user roles or audit log, and hiding screens is not authorization. The generated interface speaks English and Brazilian Portuguese (browser language, switch in the header); labels come from your API as they are, so field names are not translated.</>,
     <>Pagination follows your API when it declares {code("limit")} with {code("offset")} or {code("skip")}, or {code("page")} with a size parameter; otherwise the whole list is fetched. If the endpoint also has a {code("q")}, {code("search")} or {code("query")} string parameter, search is sent to the API and works across pages; sorting only covers the loaded page.</>,
@@ -90,8 +90,8 @@ const en: Guide = {
   ],
   pickTitle: "Which should you pick?",
   pick: "If the interface is your product, write it. If you need an internal dashboard with custom logic, a low-code builder is fast. If your API already has a clean OpenAPI document and you want standard screens that stay in step with it, a generator is the shortest path. Veneer is built for that last case and for teams who also want the result installable on a phone.",
-  cta: "to get early access.",
-  ctaLink: "Join the Veneer waitlist",
+  cta: "by email.",
+  ctaLink: "Follow Veneer releases",
   switchLabel: "Português",
   switchAria: "Ler este guia em português",
 }
@@ -109,7 +109,7 @@ const pt: Guide = {
     { name: "Frontend escrito à mão + cliente gerado", youWrite: "Todas as telas, rotas e o tratamento de autenticação", goodWhen: "A interface é o produto e precisa de controle total", watch: "Exige habilidade de frontend e tempo contínuo. Clientes gerados removem só a camada HTTP." },
     { name: "Construtores low-code de ferramentas internas", youWrite: "Telas, montadas no editor do fornecedor", goodWhen: "Você precisa de um painel interno rápido e aceita uma plataforma separada", watch: "Outro sistema para hospedar ou pagar; alguns planos cobram por usuário. As telas ficam fora do seu repositório." },
     { name: "Geradores de interface a partir do OpenAPI", youWrite: "Nada, se o seu spec estiver bom", goodWhen: "A API já é descrita por um documento OpenAPI", watch: "A cobertura dos recursos do spec varia por ferramenta e versão; teste com o seu próprio documento." },
-    { name: "Veneer (pré-lançamento)", youWrite: "Uma linha para montar, mais um documento OpenAPI limpo", goodWhen: "Você quer telas servidas ao lado da sua API, instaláveis como PWA", watch: "Alfa no PyPI e no npm (licença de avaliação, sem uso em produção). Cobre só telas de CRUD (veja os limites abaixo)." },
+    { name: "Veneer (pré-lançamento)", youWrite: "Uma linha para montar, mais um documento OpenAPI limpo", goodWhen: "Você quer telas servidas ao lado da sua API, instaláveis como PWA", watch: "Alfa no PyPI e no npm (MIT a partir da 0.1.0a2). Cobre só telas de CRUD (veja os limites abaixo)." },
   ],
   approachesTitle: "As quatro abordagens",
   s1: {
@@ -140,7 +140,7 @@ const pt: Guide = {
   },
   limitsTitle: "Limites hoje",
   limits: [
-    <>Alfa de pré-lançamento no PyPI e no npm (veneerkit), com licença de avaliação: sem uso em produção.</>,
+    <>Alfa de pré-lançamento no PyPI e no npm (veneerkit), com licença MIT a partir da 0.1.0a2.</>,
     <>Só telas de CRUD. O aninhamento é suportado em um nível; rotas mais profundas são reportadas, não renderizadas.</>,
     <>Só corpos de requisição JSON; sem upload de arquivos. O login é um bearer token ou um repasse para a sua própria página de entrada; não há provedor de SSO embutido, papéis por usuário nem trilha de auditoria, e esconder telas não é autorização. A interface gerada fala inglês e português do Brasil (idioma do navegador, com troca no cabeçalho); os nomes vêm da sua API como estão, então os nomes dos campos não são traduzidos.</>,
     <>A paginação segue a sua API quando ela declara {code("limit")} com {code("offset")} ou {code("skip")}, ou {code("page")} com um parâmetro de tamanho; caso contrário, a lista inteira é buscada. Se o endpoint também tiver um parâmetro de texto {code("q")}, {code("search")} ou {code("query")}, a busca é enviada à API e funciona entre páginas; a ordenação só cobre a página carregada.</>,
@@ -148,8 +148,8 @@ const pt: Guide = {
   ],
   pickTitle: "Qual escolher?",
   pick: "Se a interface é o seu produto, escreva-a. Se você precisa de um painel interno com lógica própria, um construtor low-code é rápido. Se a sua API já tem um documento OpenAPI limpo e você quer telas padrão que acompanhem esse documento, um gerador é o caminho mais curto. O Veneer foi feito para esse último caso e para times que também querem o resultado instalável no celular.",
-  cta: "para ter acesso antecipado.",
-  ctaLink: "Entre na lista de espera do Veneer",
+  cta: "por email.",
+  ctaLink: "Acompanhe as versões do Veneer",
   switchLabel: "English",
   switchAria: "Read this guide in English",
 }

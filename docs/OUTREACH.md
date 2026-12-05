@@ -47,7 +47,7 @@ From `PERSONATWIN-REHEARSAL.md` section 1:
 Always end with: "Who else should I talk to?"
 
 ## D. If they ask what you are building
-> It reads your OpenAPI contract and serves a web app (installable PWA) next to your API: lists, forms, login, your own name and colours. Python/FastAPI and Node. It is a pre-release, closed source and not for sale yet. [Address of the site, once it exists.]
+> It reads your OpenAPI contract and serves a web app (installable PWA) next to your API: lists, forms, login, your own name and colours. Python/FastAPI and Node. It is a pre-release, open source (MIT) and free. [Address of the site, once it exists.]
 
 ## E. One concrete ask for people with real pain (choose one)
 - Time: "Would you try it on one real project in the next two weeks and tell me what broke?"

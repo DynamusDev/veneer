@@ -20,7 +20,7 @@ One source of truth: the OpenAPI document. Everything else is derived.
 
 ## Decisions open
 - UI framework for `ui/` (Preact vs Lit vs plain TS). Choose by bundle size and licence check.
-- Pricing model: closed source, so licence keys. Candidate sellers: Polar, Lemon Squeezy, Stripe. Not before someone asks to pay.
+- Pricing model: superseded. The project is MIT (decided 2026-12-04); no licence keys, no checkout.
 - Customisation: theme tokens + per-resource overrides in a `veneer.toml`.
 
 ## First test (before any feature)

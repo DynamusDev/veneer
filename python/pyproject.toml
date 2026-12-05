@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "veneerkit"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Reads your OpenAPI contract and serves a generated web app (PWA) next to your API. Pre-release."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -14,7 +14,7 @@ keywords = ["openapi", "fastapi", "admin", "pwa", "web-ui"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Developers",
-  "License :: Other/Proprietary License",
+  "License :: OSI Approved :: MIT License",
   "Framework :: FastAPI",
   "Programming Language :: Python :: 3",
 ]

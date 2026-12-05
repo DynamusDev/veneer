@@ -2,13 +2,15 @@
 
 **Status (2026-12-04): published.** PyPI `0.1.0a1` and npm `0.1.0-alpha.1` were published by the owner; a clean install from each real registry was tested (import works, UI bundled, licence and notice inside), and the release is tagged `v0.1.0a1`. The npm publish printed "being processed", and for a few minutes the registry showed only a `0.0.0-stage` version; it later showed both versions. That `0.0.0-stage` version is still there (cause unknown; consider `npm deprecate veneerkit@0.0.0-stage "..."`).
 
+**Next release: 0.1.0a2 / 0.1.0-alpha.2, MIT licensed (decided 2026-12-04).** Prepared locally; not published. Order that keeps the site honest: make the GitHub repository public, publish both packages, then push and deploy the site (its FAQ already says MIT).
+
 The rest of this page is the checklist, kept for the next release. It is the checklist for the part that needs your accounts. Do the upload from your own terminal, **not** from the chat: tokens and one-time codes must never be typed into a chat or saved in the repository.
 
 ## What gets published
 | | PyPI | npm |
 |---|---|---|
 | Name | `veneerkit` (import name stays `veneer`, command stays `veneer`) | `veneerkit` |
-| Version | `0.1.0a1` (alpha) | `0.1.0-alpha.1` with the default tag `alpha` |
+| Version | `0.1.0a2` (alpha; `0.1.0a1` is already out) | `0.1.0-alpha.2` with the default tag `alpha` (`0.1.0-alpha.1` is already out) |
 | Install | `pip install --pre veneerkit` | `npm install veneerkit@alpha` |
 
 `veneer` itself is taken on both registries by unrelated projects (checked 2026-12-04). `veneerkit` was free that day; names can be taken before you publish, so check again first (`pip index versions veneerkit`, `npm view veneerkit`: both should say not found).
@@ -17,10 +19,10 @@ Observed after publishing: because these are the only real versions, a plain `pi
 
 ## Before you publish: this is public and cannot be undone
 - A published version number can never be reused or replaced. A mistake means a new version.
-- The wheel and the tarball contain the Python and JavaScript source: anyone can read it. The license (`python/LICENSE`, `node/LICENSE`) restricts what they may do with it, but it cannot stop them from reading it. If that is a problem, stay with private distribution.
-- **Read the `LICENSE` and decide.** I drafted it: evaluation use only, no production use, no redistribution, no building a competing product. The holder is written as `DynamusDev` (the GitHub name); change it if you want a legal name or a company, and have it reviewed by a lawyer if revenue will depend on it. Nothing in it is legal advice.
+- The wheel and the tarball contain the Python and JavaScript source, and from 0.1.0a2 the MIT license lets anyone use, copy, modify and sell it. That cannot be undone for a version once it is published.
+- The `LICENSE` is the standard MIT text with the holder written as `DynamusDev` (the GitHub name). Change it before publishing if you want a legal name. A closing paragraph says 0.1.0a1 stays under its old evaluation terms.
 - No contact address is in the metadata on purpose (a personal e-mail would be public forever). Add one only if you choose to.
-- Free-to-evaluate means anyone can use it to evaluate without telling you. There are no license keys or payments yet.
+- There are no license keys and no payments: the project is MIT and free.
 - The package pages show the READMEs, which list what is not verified. That is intended.
 
 ## 1. Accounts and two-factor (you, in a browser)
@@ -37,7 +39,7 @@ It builds the UI, builds the wheel, checks that the bundled UI, the license and 
 **PyPI**
 ```bash
 cd python
-../.release-venv/bin/twine upload dist/veneerkit-0.1.0a1-py3-none-any.whl
+../.release-venv/bin/twine upload dist/veneerkit-0.1.0a2-py3-none-any.whl
 ```
 Twine asks for credentials. Use an API token (user `__token__`) created at pypi.org; the first upload needs an account-wide token. After it succeeds, create a token scoped to the `veneerkit` project, use that from then on and delete the account-wide one.
 
@@ -50,7 +52,7 @@ npm publish        # prepublishOnly rebuilds, tests and runs the packed smoke te
 `publishConfig` already sets the `alpha` tag and public access.
 
 ## 4. After publishing
-1. Tag the release: `git tag v0.1.0a1 && git push origin v0.1.0a1`.
+1. Tag the release: `git tag v0.1.0a2 && git push origin v0.1.0a2`.
 2. Test the real install path in an empty directory, with the registry and without being logged in (the briefing's rule: write down the exact errors a user would see):
    ```bash
    python3 -m venv t && t/bin/pip install --pre veneerkit fastapi && t/bin/python -c "from veneer.fastapi import mount"

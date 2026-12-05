@@ -35,11 +35,11 @@ const en: Dict = {
   nav: { waitlist: "Join the waitlist", switchLabel: "Português", switchAria: "Ver esta página em português" },
   hero: {
     try: "Try it with your OpenAPI",
-    badge: "Early access · Python and Node",
+    badge: "Open source (MIT) · Python and Node",
     h1a: "Your backend already has a contract. ",
     h1b: "Get the app.",
     lead: "Veneer reads your API's OpenAPI document and serves an installable web app (PWA) with lists, forms and login. No frontend team required.",
-    cta: "Get early access",
+    cta: "Follow the releases",
     termComment: "# any backend that has an OpenAPI document",
     termAria: "Example: the Veneer command line",
   },
@@ -73,8 +73,8 @@ const en: Dict = {
     ],
   },
   waitlist: {
-    title: "Early access",
-    lead: "Tell us your email and what you would build first. We only use it to write to you about Veneer.",
+    title: "Release updates",
+    lead: "Tell us your email and what you would build first. We only use it to write to you about Veneer releases.",
     emailPlaceholder: "you@company.com",
     emailAria: "Email",
     usePlaceholder: "What backend do you need a UI for?",
@@ -92,11 +92,11 @@ const en: Dict = {
   faq: {
     title: "Questions",
     items: [
-      { q: "Is it available today?", a: "As an alpha. You can install it from PyPI (pip install veneerkit) and npm (npm install veneerkit) and try it in development and staging under an evaluation licence. Production use is not allowed yet and nothing is for sale. The waitlist is how we tell you when there is a paid version and what we polish first." },
+      { q: "Is it available today?", a: "As an alpha. Install it from PyPI (pip install veneerkit) or npm (npm install veneerkit) and try it. It covers CRUD screens, and the limits are listed on this page. The waitlist is how we tell you about new releases." },
       { q: "Which stacks work?", a: "Python with FastAPI is the most tested path. A Node adapter (Express-style middleware) exists and passes its tests, with less real-world mileage. Fastify, Koa and others are not verified." },
       { q: "What does the UI cover?", a: "Login with a bearer token or a hand-off to your own sign-in page, list (search, sort, pages), create, edit and delete, built from your OpenAPI schemas, in English or Brazilian Portuguese. Endpoints it cannot map to a screen are listed, never hidden." },
-      { q: "Is it open source?", a: "No, Veneer will be a closed-source, paid product. Pricing is not defined yet." },
-      { q: "What do you do with my email?", a: "It is used only to write to you about Veneer. Nothing else." },
+      { q: "Is it open source?", a: "Yes. Veneer is MIT licensed from version 0.1.0a2 on. Version 0.1.0a1, already on PyPI and npm, shipped under an evaluation licence and stays under it." },
+      { q: "What do you do with my email?", a: "It is used only to write to you about Veneer releases. Nothing else." },
       { q: "Can I use it under my client's brand?", a: "Yes. You set the name, accent colour, logo and install icon, and nothing on the screen says Veneer. We checked the page text and the tab title; the installed-app icon on a real phone is not verified yet." },
       { q: "What about SSO, roles and audit logs?", a: "Partly. Login can be a bearer token, or you point Veneer at your own sign-in page (it can use OIDC or anything else) and it takes the token that page hands back; Veneer does not talk to identity providers itself, and so far this was tested with a plain redirect, not a real provider. You can hide create, edit and delete for the whole app or per resource, but that only removes screens: your API must still enforce who may do what, because anyone can call it without this UI. Every call from the UI carries an X-Veneer-Action header (for example items.update) so your backend can tell UI edits apart in its audit log. Per-user roles and a built-in audit log do not exist. If you need them, say so in the waitlist form: it decides what we build next." },
     ],
@@ -104,7 +104,7 @@ const en: Dict = {
   footer: {
     guideLink: "Guide: add a web UI to a FastAPI or Node backend from OpenAPI",
     playgroundLink: "Playground: preview the screens from your OpenAPI file",
-    copyright: "© Veneer. Early access: nothing is for sale yet.",
+    copyright: "© Veneer. MIT licensed.",
     guidesAria: "Guides",
   },
   playground: {
@@ -159,11 +159,11 @@ const pt: Dict = {
   nav: { waitlist: "Entrar na lista", switchLabel: "English", switchAria: "View this page in English" },
   hero: {
     try: "Teste com o seu OpenAPI",
-    badge: "Acesso antecipado · Python e Node",
+    badge: "Código aberto (MIT) · Python e Node",
     h1a: "Seu backend já tem um contrato. ",
     h1b: "Receba o app.",
     lead: "O Veneer lê o documento OpenAPI da sua API e serve um app web instalável (PWA) com listas, formulários e login. Sem precisar de time de frontend.",
-    cta: "Quero acesso antecipado",
+    cta: "Acompanhar as versões",
     termComment: "# qualquer backend que tenha um documento OpenAPI",
     termAria: "Exemplo: a linha de comando do Veneer",
   },
@@ -197,8 +197,8 @@ const pt: Dict = {
     ],
   },
   waitlist: {
-    title: "Acesso antecipado",
-    lead: "Deixe seu email e o que você construiria primeiro. Usamos só para escrever a você sobre o Veneer.",
+    title: "Novidades das versões",
+    lead: "Deixe seu email e o que você construiria primeiro. Usamos só para escrever a você sobre as versões do Veneer.",
     emailPlaceholder: "voce@empresa.com",
     emailAria: "Email",
     usePlaceholder: "Para qual backend você precisa de uma interface?",
@@ -216,11 +216,11 @@ const pt: Dict = {
   faq: {
     title: "Perguntas",
     items: [
-      { q: "Já está disponível?", a: "Como alfa. Você pode instalar pelo PyPI (pip install veneerkit) e pelo npm (npm install veneerkit) e testar em desenvolvimento e staging com uma licença de avaliação. Uso em produção ainda não é permitido e nada está à venda. A lista de espera é como avisamos quando houver uma versão paga e o que vamos refinar primeiro." },
+      { q: "Já está disponível?", a: "Como alfa. Instale pelo PyPI (pip install veneerkit) ou pelo npm (npm install veneerkit) e teste. Ele cobre telas de CRUD, e os limites estão listados nesta página. A lista de espera é como avisamos sobre novas versões." },
       { q: "Quais stacks funcionam?", a: "Python com FastAPI é o caminho mais testado. Existe um adaptador Node (middleware no estilo Express) que passa nos testes, com menos uso no mundo real. Fastify, Koa e outros não foram verificados." },
       { q: "O que a interface cobre?", a: "Login com bearer token ou repasse para a sua própria página de entrada, listagem (busca, ordenação, páginas), criação, edição e exclusão, geradas a partir dos seus schemas OpenAPI, em inglês ou português do Brasil. Endpoints que ela não consegue mapear para uma tela são listados, nunca escondidos." },
-      { q: "É open source?", a: "Não, o Veneer será um produto pago e de código fechado. O preço ainda não está definido." },
-      { q: "O que vocês fazem com o meu email?", a: "Ele é usado só para escrever a você sobre o Veneer. Nada além disso." },
+      { q: "É open source?", a: "Sim. O Veneer tem licença MIT a partir da versão 0.1.0a2. A 0.1.0a1, que já está no PyPI e no npm, saiu com uma licença de avaliação e continua sob ela." },
+      { q: "O que vocês fazem com o meu email?", a: "Ele é usado só para escrever a você sobre as versões do Veneer. Nada além disso." },
       { q: "Posso usar com a marca do meu cliente?", a: "Sim. Você define nome, cor de acento, logo e ícone de instalação, e nada na tela diz Veneer. Conferimos o texto da página e o título da aba; o ícone do app instalado em um celular de verdade ainda não foi verificado." },
       { q: "E SSO, papéis e logs de auditoria?", a: "Em parte. O login pode ser um bearer token, ou você aponta o Veneer para a sua própria página de entrada (pode usar OIDC ou qualquer outra coisa) e ele pega o token que ela devolve; o Veneer não conversa com provedores de identidade, e até agora isso foi testado com um redirecionamento simples, não com um provedor real. Você pode esconder criar, editar e excluir no app inteiro ou por recurso, mas isso só tira telas: a sua API ainda precisa decidir quem pode o quê, porque qualquer pessoa chama a API sem esta interface. Toda chamada da interface leva um cabeçalho X-Veneer-Action (por exemplo items.update), para o seu backend distinguir edições feitas pela interface na trilha de auditoria dele. Papéis por usuário e trilha de auditoria embutida não existem. Se você precisa deles, diga no formulário da lista de espera: isso define o que construímos a seguir." },
     ],
@@ -228,7 +228,7 @@ const pt: Dict = {
   footer: {
     guideLink: "Guia: adicione uma interface web a um backend FastAPI ou Node a partir do OpenAPI",
     playgroundLink: "Playground: veja as telas geradas a partir do seu arquivo OpenAPI",
-    copyright: "© Veneer. Acesso antecipado: nada está à venda ainda.",
+    copyright: "© Veneer. Licença MIT.",
     guidesAria: "Guias",
   },
   playground: {

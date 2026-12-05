@@ -1,6 +1,6 @@
 # veneerkit (Node adapter) — v0.1.0-alpha.1, pre-release
 
-Install: `npm install veneerkit@alpha` (the package is called `veneerkit` because `veneer` is taken on npm; `latest` and `alpha` both point to this alpha, so a plain `npm install veneerkit` also installs it). Proprietary pre-release license: evaluation use only (see `LICENSE`). Third-party notices: `THIRD_PARTY_NOTICES.txt`.
+Install: `npm install veneerkit@alpha` (the package is called `veneerkit` because `veneer` is taken on npm; `latest` and `alpha` both point to this alpha, so a plain `npm install veneerkit` also installs it). MIT licensed (see `LICENSE`); 0.1.0-alpha.1 shipped under a proprietary evaluation license, 0.1.0-alpha.2 and later are MIT. Third-party notices: `THIRD_PARTY_NOTICES.txt`.
 
 ```js
 import express from "express"

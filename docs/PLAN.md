@@ -1,6 +1,6 @@
 # Veneer: validation plan and MVP scope (draft)
 
-Budget: 8 h/week. Closed source. Audience: devs and tech companies without frontend capacity.
+Budget: 8 h/week. Closed source until 2026-12-04, MIT since (decision: open-source it; see docs/PUBLISHING.md). Audience: devs and tech companies without frontend capacity.
 
 ## Hypothesis
 A package installed in a FastAPI repo reads its OpenAPI contract and serves an installable PWA (CRUD screens, auth, theme). No frontend work needed.

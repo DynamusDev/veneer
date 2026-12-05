@@ -1,6 +1,6 @@
 # Veneer
 
-Reads your OpenAPI contract and serves an installable web app (PWA) with lists, forms and login, next to your Python or Node backend. Closed source, pre-release.
+Reads your OpenAPI contract and serves an installable web app (PWA) with lists, forms and login, next to your Python or Node backend. Open source (MIT), pre-release.
 
 | Path | What |
 |---|---|
