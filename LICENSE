@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Versions published before 0.1.0a2 (veneerkit 0.1.0a1 on PyPI and 0.1.0-alpha.1
-on npm) were released under a proprietary evaluation license and stay under the
-terms they shipped with. This MIT license applies from 0.1.0a2 on.
-
-The package bundles third-party components that keep their own licenses; see
-THIRD_PARTY_NOTICES.

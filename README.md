@@ -14,3 +14,7 @@ Reads your OpenAPI contract and serves an installable web app (PWA) with lists, 
 Run everything the way CI does: `./scripts/check.sh` (Node >= 22.12, Python >= 3.10).
 
 Status and known issues: `python/README.md`, `node/README.md`. Nothing is published to npm/PyPI and no deploy exists yet.
+
+## License
+
+MIT, see `LICENSE`. This applies from 0.1.0a2 (PyPI) and 0.1.0-alpha.2 (npm). The first alpha, 0.1.0a1 / 0.1.0-alpha.1, was released under a proprietary evaluation license and stays under the terms it shipped with.
