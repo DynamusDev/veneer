@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { dict } from "@/lib/dictionaries"
 import { paths, type Locale } from "@/lib/i18n"
 import { jsonLdString } from "@/lib/jsonld"
+import { LICENSE_URL, REPO_URL } from "@/lib/site"
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = dict(locale)
@@ -33,7 +34,11 @@ export function HomePage({ locale }: { locale: Locale }) {
           <br />
           <Link href={paths.playground[locale]} className="mt-1 inline-block underline underline-offset-4 hover:text-foreground">{t.footer.playgroundLink}</Link>
         </nav>
-        {t.footer.copyright}
+        <p>
+          {t.footer.copyright}{" "}
+          <a href={REPO_URL} rel="noopener" className="underline underline-offset-4 hover:text-foreground">GitHub</a>{" · "}
+          <a href={LICENSE_URL} rel="noopener" className="underline underline-offset-4 hover:text-foreground">MIT License</a>
+        </p>
       </footer>
       <Toaster />
     </div>

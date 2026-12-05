@@ -1,6 +1,6 @@
 import { dict } from "./dictionaries"
 import { HTML_LANG, type Locale } from "./i18n"
-import { SITE_NAME, SITE_URL } from "./site"
+import { REPO_URL, SITE_NAME, SITE_URL } from "./site"
 
 /** Structured data for the home page. Only facts that are on the page; no price, rating or availability is claimed. */
 export function jsonLd(locale: Locale) {
@@ -17,6 +17,9 @@ export function jsonLd(locale: Locale) {
         description: t.meta.description,
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Any",
+        license: "https://opensource.org/licenses/MIT",
+        isAccessibleForFree: true,
+        sameAs: [REPO_URL],
         inLanguage: HTML_LANG[locale],
         url,
       },
