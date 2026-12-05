@@ -9,7 +9,7 @@ I'm building Veneer: it reads your OpenAPI document and serves list / create / e
 
 What works today (tested in a browser against a small demo API): list with search, sorting and server-side pagination and search (when your API declares them), one level of nested resources, forms generated from your schemas, bearer-token login or a hand-off to your own sign-in page (tested with a plain redirect, not a real identity provider), optional hiding of create/edit/delete (screens only, not authorization), an X-Veneer-Action header on every call, installable shell. Python (FastAPI) is the most tested path; a Node adapter passes its tests but has less mileage.
 
-What it does not do yet: nesting deeper than one level, file uploads, custom screens, OAuth flows. It is not published yet.
+What it does not do yet: nesting deeper than one level, file uploads, custom screens, OAuth flows. It is an alpha on PyPI and npm (veneerkit) under an evaluation licence: no production use, nothing for sale yet.
 
 I'd like to talk to 10 people who have a backend and no frontend capacity: how do you handle screens today? 15-minute calls, no pitch. Reply here or join the waitlist: <link, after the domain exists>
 

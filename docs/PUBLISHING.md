@@ -1,6 +1,8 @@
 # Publishing veneerkit (PyPI + npm): the steps are yours
 
-Nothing has been published. This page is the checklist for the part that needs your accounts. Do the upload from your own terminal, **not** from the chat: tokens and one-time codes must never be typed into a chat or saved in the repository.
+**Status (2026-12-04): published.** PyPI `0.1.0a1` and npm `0.1.0-alpha.1` were published by the owner; a clean install from each real registry was tested (import works, UI bundled, licence and notice inside), and the release is tagged `v0.1.0a1`. The npm publish printed "being processed", and for a few minutes the registry showed only a `0.0.0-stage` version; it later showed both versions. That `0.0.0-stage` version is still there (cause unknown; consider `npm deprecate veneerkit@0.0.0-stage "..."`).
+
+The rest of this page is the checklist, kept for the next release. It is the checklist for the part that needs your accounts. Do the upload from your own terminal, **not** from the chat: tokens and one-time codes must never be typed into a chat or saved in the repository.
 
 ## What gets published
 | | PyPI | npm |
@@ -11,7 +13,7 @@ Nothing has been published. This page is the checklist for the part that needs y
 
 `veneer` itself is taken on both registries by unrelated projects (checked 2026-12-04). `veneerkit` was free that day; names can be taken before you publish, so check again first (`pip index versions veneerkit`, `npm view veneerkit`: both should say not found).
 
-The pre-release versions keep casual users away: pip does not pick an alpha unless asked, and npm does not move `latest` to it.
+Observed after publishing: because these are the only real versions, a plain `pip install veneerkit` and a plain `npm install veneerkit` both install the alpha (npm's `latest` and `alpha` tags both point to it).
 
 ## Before you publish: this is public and cannot be undone
 - A published version number can never be reused or replaced. A mistake means a new version.

@@ -92,7 +92,7 @@ const en: Dict = {
   faq: {
     title: "Questions",
     items: [
-      { q: "Is it available today?", a: "Not yet. Veneer works end to end in our tests, but it is not published and there is no installer for the public. The waitlist decides who gets early access and what we polish first." },
+      { q: "Is it available today?", a: "As an alpha. You can install it from PyPI (pip install veneerkit) and npm (npm install veneerkit) and try it in development and staging under an evaluation licence. Production use is not allowed yet and nothing is for sale. The waitlist is how we tell you when there is a paid version and what we polish first." },
       { q: "Which stacks work?", a: "Python with FastAPI is the most tested path. A Node adapter (Express-style middleware) exists and passes its tests, with less real-world mileage. Fastify, Koa and others are not verified." },
       { q: "What does the UI cover?", a: "Login with a bearer token or a hand-off to your own sign-in page, list (search, sort, pages), create, edit and delete, built from your OpenAPI schemas, in English or Brazilian Portuguese. Endpoints it cannot map to a screen are listed, never hidden." },
       { q: "Is it open source?", a: "No, Veneer will be a closed-source, paid product. Pricing is not defined yet." },
@@ -216,7 +216,7 @@ const pt: Dict = {
   faq: {
     title: "Perguntas",
     items: [
-      { q: "Já está disponível?", a: "Ainda não. O Veneer funciona de ponta a ponta nos nossos testes, mas não está publicado e não há instalador para o público. A lista de espera define quem recebe acesso antecipado e o que vamos refinar primeiro." },
+      { q: "Já está disponível?", a: "Como alfa. Você pode instalar pelo PyPI (pip install veneerkit) e pelo npm (npm install veneerkit) e testar em desenvolvimento e staging com uma licença de avaliação. Uso em produção ainda não é permitido e nada está à venda. A lista de espera é como avisamos quando houver uma versão paga e o que vamos refinar primeiro." },
       { q: "Quais stacks funcionam?", a: "Python com FastAPI é o caminho mais testado. Existe um adaptador Node (middleware no estilo Express) que passa nos testes, com menos uso no mundo real. Fastify, Koa e outros não foram verificados." },
       { q: "O que a interface cobre?", a: "Login com bearer token ou repasse para a sua própria página de entrada, listagem (busca, ordenação, páginas), criação, edição e exclusão, geradas a partir dos seus schemas OpenAPI, em inglês ou português do Brasil. Endpoints que ela não consegue mapear para uma tela são listados, nunca escondidos." },
       { q: "É open source?", a: "Não, o Veneer será um produto pago e de código fechado. O preço ainda não está definido." },

@@ -1,6 +1,6 @@
 # veneerkit (Node adapter) — v0.1.0-alpha.1, pre-release
 
-Install: `npm install veneerkit@alpha` (the package is called `veneerkit` because `veneer` is taken on npm; the `alpha` tag keeps it out of plain `npm install veneerkit`). Proprietary pre-release license: evaluation use only (see `LICENSE`). Third-party notices: `THIRD_PARTY_NOTICES.txt`.
+Install: `npm install veneerkit@alpha` (the package is called `veneerkit` because `veneer` is taken on npm; `latest` and `alpha` both point to this alpha, so a plain `npm install veneerkit` also installs it). Proprietary pre-release license: evaluation use only (see `LICENSE`). Third-party notices: `THIRD_PARTY_NOTICES.txt`.
 
 ```js
 import express from "express"
@@ -37,4 +37,4 @@ cd ../node && npm run build && npm test && npm run smoke
 ## Not verified
 - Fastify / Koa / Hono (only the Express-style `(req, res, next)` shape is tested), Node 20 at runtime, a real Express app with a real OpenAPI generator, the browser UI against this adapter (same bundle as Python, but not clicked through).
 - `auth` and `allow` on this adapter: covered by the shared conformance tests and, on the packed package, by checks of the served model and of the validation errors; not run in a browser against Express.
-- Not published yet. The name `veneer` is taken on npm (an unrelated 0.0.1 from 2022), so the package is `veneerkit`.
+- Published as an alpha on 2026-12-04. The name `veneer` is taken on npm (an unrelated 0.0.1 from 2022), so the package is `veneerkit`. A stray `0.0.0-stage` version also exists on the registry; it was not created on purpose and its cause is unknown.
