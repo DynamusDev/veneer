@@ -2,7 +2,7 @@
 
 **Status (2026-12-04): published.** PyPI `0.1.0a1` and npm `0.1.0-alpha.1` were published by the owner; a clean install from each real registry was tested (import works, UI bundled, licence and notice inside), and the release is tagged `v0.1.0a1`. The npm publish printed "being processed", and for a few minutes the registry showed only a `0.0.0-stage` version; it later showed both versions. That `0.0.0-stage` version is still there (cause unknown; consider `npm deprecate veneerkit@0.0.0-stage "..."`).
 
-**Next release: 0.1.0a2 / 0.1.0-alpha.2, MIT licensed (decided 2026-12-04).** Prepared locally; not published. Order that keeps the site honest: make the GitHub repository public, publish both packages, then push and deploy the site (its FAQ already says MIT).
+**Status (2026-12-05): 0.1.0a2 / 0.1.0-alpha.2 are published, MIT licensed, and the GitHub repository is public.** Clean installs from both real registries were tested; the release is tagged `v0.1.0a2`. Right after publishing, `npm install veneerkit@alpha` failed with `ETARGET` for a few minutes (npm's own metadata cache; `--prefer-online` worked). Still open: the npm `latest` tag points to the old proprietary `0.1.0-alpha.1`; move it with `npm dist-tag add veneerkit@0.1.0-alpha.2 latest`.
 
 The rest of this page is the checklist, kept for the next release. It is the checklist for the part that needs your accounts. Do the upload from your own terminal, **not** from the chat: tokens and one-time codes must never be typed into a chat or saved in the repository.
 
